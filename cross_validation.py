@@ -16,6 +16,8 @@ compatible with print_report_tables and save_results_to_csv.
 import warnings
 warnings.filterwarnings("ignore")
 
+import numpy as np
+from sklearn.metrics import f1_score
 from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
@@ -31,6 +33,26 @@ from metrics import (
     print_confusion_by_group,
     print_report_tables,
 )
+
+def find_best_threshold(y_true, y_prob):
+    """
+    Finds the probability threshold that gives the best F1-score.
+    The search is done on the training fold only.
+    """
+    thresholds = np.arange(0.20, 0.71, 0.01)
+
+    best_threshold = 0.50
+    best_f1 = 0
+
+    for threshold in thresholds:
+        y_pred = (y_prob >= threshold).astype(int)
+        score = f1_score(y_true, y_pred, zero_division=0)
+
+        if score > best_f1:
+            best_f1 = score
+            best_threshold = threshold
+
+    return best_threshold
 
 def run_single_split_detail(X_original_encoded, X_no_sensitive_encoded,
                              X_proxy_reduced_encoded, y, fairness_data):
@@ -104,9 +126,18 @@ def cross_validate_standard_models(X_data, y_data, fair_data, label):
             if model_name == "Logistic Regression":
                 model.fit(X_train_scaled_cv, y_train_cv)
                 y_pred_cv = model.predict(X_test_scaled_cv)
+
             else:
                 model.fit(X_train_cv, y_train_cv)
-                y_pred_cv = model.predict(X_test_cv)
+
+                if label == "Without Sensitive Attributes + Proxy-Reduced Features" and model_name in ["XGBoost", "LightGBM"]:
+                    y_prob_train = model.predict_proba(X_train_cv)[:, 1]
+                    best_threshold = find_best_threshold(y_train_cv, y_prob_train)
+
+                    y_prob_test = model.predict_proba(X_test_cv)[:, 1]
+                    y_pred_cv = (y_prob_test >= best_threshold).astype(int)
+                else:
+                    y_pred_cv = model.predict(X_test_cv)
 
             append_metric_dict(results, model_name, y_test_cv, y_pred_cv, fair_test_cv)
 
@@ -136,8 +167,13 @@ def cross_validate_tuned_xgb_proxy(X_data, y_data, fair_data):
 
         model = make_xgb_tuned_proxy()
         model.fit(X_train_cv, y_train_cv)
-        y_pred_cv = model.predict(X_test_cv)
-
+        
+        y_prob_train = model.predict_proba(X_train_cv)[:, 1]
+        best_threshold = find_best_threshold(y_train_cv, y_prob_train)
+        
+        y_prob_test = model.predict_proba(X_test_cv)[:, 1]
+        y_pred_cv = (y_prob_test >= best_threshold).astype(int)
+        
         append_metric_dict(results, "Tuned XGBoost proxy-reduced", y_test_cv, y_pred_cv, fair_test_cv)
 
     print_report_tables(results, "CV REPORT TABLES: TUNED XGBOOST PROXY-REDUCED")
@@ -166,8 +202,13 @@ def cross_validate_tuned_lgbm_proxy(X_data, y_data, fair_data):
 
         model = make_lgbm_tuned()
         model.fit(X_train_cv, y_train_cv)
-        y_pred_cv = model.predict(X_test_cv)
-
+        
+        y_prob_train = model.predict_proba(X_train_cv)[:, 1]
+        best_threshold = find_best_threshold(y_train_cv, y_prob_train)
+        
+        y_prob_test = model.predict_proba(X_test_cv)[:, 1]
+        y_pred_cv = (y_prob_test >= best_threshold).astype(int)
+        
         append_metric_dict(results, "Tuned LightGBM proxy-reduced", y_test_cv, y_pred_cv, fair_test_cv)
 
     print_report_tables(results, "CV REPORT TABLES: TUNED LIGHTGBM PROXY-REDUCED")

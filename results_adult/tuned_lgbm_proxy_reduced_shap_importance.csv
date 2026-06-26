@@ -1,0 +1,15 @@
+feature,mean_abs_shap
+education_num,0.5631793129186725
+capital_gain,0.5517129148889498
+hours_per_week,0.49136881499022256
+capital_loss,0.16462405618126283
+workclass_Private,0.11284094084101998
+race_White,0.0780191234790101
+race_Black,0.037918193155480194
+workclass_Self-emp-inc,0.037564295623611646
+workclass_Self-emp-not-inc,0.026448799186989412
+workclass_State-gov,0.017405752143404306
+workclass_Local-gov,0.01099420415927556
+race_Asian-Pac-Islander,0.009259048418112707
+race_Other,0.0015490311585636095
+workclass_Without-pay,2.5983462736281216e-05

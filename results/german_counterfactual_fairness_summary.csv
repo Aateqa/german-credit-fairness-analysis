@@ -1,0 +1,2 @@
+dataset,counterfactual,n_samples,overall_flip_rate,mean_abs_probability_change,mean_signed_probability_change
+German Credit,personal_status_sex gender-coded swap,250,0.04,0.031925388,-0.008273605

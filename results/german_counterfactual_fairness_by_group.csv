@@ -1,0 +1,9 @@
+dataset,counterfactual,group_attribute,group_value,n_samples,flip_rate,mean_abs_probability_change,mean_signed_probability_change
+German Credit,personal_status_sex gender-coded swap,gender,female,77,0.05194805194805195,0.032814775,0.025423845
+German Credit,personal_status_sex gender-coded swap,gender,male,173,0.03468208092485549,0.03152953,-0.023271892
+German Credit,personal_status_sex gender-coded swap,age_group,30_plus,165,0.012121212121212121,0.024468748,-0.010462085
+German Credit,personal_status_sex gender-coded swap,age_group,under_30,85,0.09411764705882353,0.046400037,-0.004025383
+German Credit,personal_status_sex gender-coded swap,intersection_group,female_30_plus,40,0.025,0.023799066,0.012817199
+German Credit,personal_status_sex gender-coded swap,intersection_group,female_under_30,37,0.08108108108108109,0.042561486,0.039052654
+German Credit,personal_status_sex gender-coded swap,intersection_group,male_30_plus,125,0.008,0.024683049,-0.017911453
+German Credit,personal_status_sex gender-coded swap,intersection_group,male_under_30,48,0.10416666666666667,0.049358916,-0.037231367
