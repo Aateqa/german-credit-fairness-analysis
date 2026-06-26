@@ -36,6 +36,14 @@ GREEN  = "#00C853"
 PURPLE = "#AA00FF"
 GROUP_COLOURS = [BLUE, ORANGE, GREEN, PURPLE]
 
+def _result_path_from_graph_path(graph_path):
+    """
+    Converts a graph output path into the matching result output path.
+    """
+    if graph_path.startswith("graphs_adult/"):
+        return graph_path.replace("graphs_adult/", "results_adult/")
+    return graph_path.replace("graphs/", "results/")
+
 def _shap_bar(shap_importance, model_name, output_path, top_n=15):
     """
     Saves a clean horizontal bar chart of the top-N features ranked by
@@ -131,8 +139,8 @@ def run_xgb_shap_analysis(model_name, X_data, y_data, output_prefix, tuned=False
     bar_path = f"{output_prefix}_shap_importance.png"
     _shap_bar(shap_importance, model_name, bar_path)
 
-    csv_path = f"{output_prefix}_shap_importance.csv"
-    shap_importance.to_csv(csv_path.replace(GRAPH_DIR, RESULT_DIR), index=False)
+    csv_path = _result_path_from_graph_path(f"{output_prefix}_shap_importance.csv")
+    shap_importance.to_csv(csv_path, index=False)
 
     print(f"\nTop 15 SHAP features for {model_name}:")
     print(shap_importance.head(15).to_string(index=False))
@@ -180,8 +188,8 @@ def run_lgbm_shap_analysis(model_name, X_data, y_data, output_prefix):
     bar_path = f"{output_prefix}_shap_importance.png"
     _shap_bar(shap_importance, model_name, bar_path)
 
-    csv_path = f"{output_prefix}_shap_importance.csv"
-    shap_importance.to_csv(csv_path.replace(GRAPH_DIR, RESULT_DIR), index=False)
+    csv_path = _result_path_from_graph_path(f"{output_prefix}_shap_importance.csv")
+    shap_importance.to_csv(csv_path, index=False)
 
     print(f"\nTop 15 SHAP features for {model_name}:")
     print(shap_importance.head(15).to_string(index=False))
@@ -251,7 +259,9 @@ def run_groupwise_shap_analysis(
                 })
 
         group_result = pd.DataFrame(rows)
-        csv_name = f"{RESULT_DIR}/{output_prefix.split('/')[-1]}_groupwise_shap_{protected_attr}.csv"
+        csv_name = _result_path_from_graph_path(
+            f"{output_prefix}_groupwise_shap_{protected_attr}.csv"
+        )
         group_result.to_csv(csv_name, index=False)
         all_group_results.append(group_result)
 
@@ -262,7 +272,9 @@ def run_groupwise_shap_analysis(
         print(f"  Saved: {csv_name}")
 
     combined_group_results = pd.concat(all_group_results, ignore_index=True)
-    combined_csv = f"{RESULT_DIR}/{output_prefix.split('/')[-1]}_groupwise_shap_all.csv"
+    combined_csv = _result_path_from_graph_path(
+        f"{output_prefix}_groupwise_shap_all.csv"
+    )
     combined_group_results.to_csv(combined_csv, index=False)
     print(f"\n  Saved combined: {combined_csv}")
 
