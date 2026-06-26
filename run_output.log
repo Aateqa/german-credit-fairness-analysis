@@ -1,0 +1,952 @@
+Output folders: graphs/  results/
+
+DATASET SUMMARY
+================================================================================
+Shape: (1000, 21)
+Risk counts:
+risk
+1    700
+2    300
+Name: count, dtype: int64
+
+TARGET AND PROTECTED ATTRIBUTE COUNTS
+================================================================================
+Approved counts:
+approved
+1    700
+0    300
+Name: count, dtype: int64
+
+Gender counts:
+gender
+male      690
+female    310
+Name: count, dtype: int64
+
+Age group counts:
+age_group
+30_plus     629
+under_30    371
+Name: count, dtype: int64
+
+Intersection group counts:
+intersection_group
+male_30_plus       490
+male_under_30      200
+female_under_30    171
+female_30_plus     139
+Name: count, dtype: int64
+
+FEATURE SET SHAPES
+================================================================================
+Original: (1000, 48)
+No-sensitive: (1000, 44)
+Proxy-reduced: (1000, 33)
+
+
+5-FOLD CROSS-VALIDATION: Original Features
+================================================================================
+Running fold 1/5 for Original Features...
+Running fold 2/5 for Original Features...
+Running fold 3/5 for Original Features...
+Running fold 4/5 for Original Features...
+Running fold 5/5 for Original Features...
+
+
+CV REPORT TABLES: Original Features
+========================================================================================================================
+
+TABLE 1: Predictive Performance
+========================================================================================================================
+| Model | Accuracy | Precision | Recall | F1-score | Error Rate |
+|---|---:|---:|---:|---:|---:|
+| Logistic Regression | 0.751 ± 0.013 | 0.794 ± 0.008 | 0.870 ± 0.016 | 0.830 ± 0.010 | 0.249 ± 0.013 |
+| Decision Tree | 0.704 ± 0.024 | 0.760 ± 0.016 | 0.844 ± 0.054 | 0.799 ± 0.021 | 0.296 ± 0.024 |
+| Random Forest | 0.707 ± 0.039 | 0.864 ± 0.028 | 0.690 ± 0.046 | 0.767 ± 0.035 | 0.293 ± 0.039 |
+| XGBoost | 0.730 ± 0.012 | 0.762 ± 0.008 | 0.894 ± 0.019 | 0.823 ± 0.009 | 0.270 ± 0.012 |
+| LightGBM | 0.747 ± 0.011 | 0.785 ± 0.007 | 0.880 ± 0.018 | 0.830 ± 0.009 | 0.253 ± 0.011 |
+| Stacking Ensemble | 0.749 ± 0.007 | 0.780 ± 0.005 | 0.894 ± 0.015 | 0.833 ± 0.006 | 0.251 ± 0.007 |
+
+TABLE 2: Demographic Parity Metrics
+========================================================================================================================
+| Model | Gender DP Diff | Gender DI Ratio | Age DP Diff | Age DI Ratio | Intersection DP Diff | Intersection DI Ratio |
+|---|---:|---:|---:|---:|---:|---:|
+| Logistic Regression | 0.107 ± 0.052 | 0.867 ± 0.062 | 0.123 ± 0.062 | 0.851 ± 0.071 | 0.214 ± 0.096 | 0.749 ± 0.108 |
+| Decision Tree | 0.036 ± 0.025 | 0.957 ± 0.026 | 0.061 ± 0.043 | 0.926 ± 0.049 | 0.117 ± 0.040 | 0.862 ± 0.040 |
+| Random Forest | 0.126 ± 0.047 | 0.789 ± 0.079 | 0.223 ± 0.071 | 0.657 ± 0.092 | 0.295 ± 0.062 | 0.562 ± 0.070 |
+| XGBoost | 0.063 ± 0.022 | 0.925 ± 0.026 | 0.083 ± 0.051 | 0.904 ± 0.058 | 0.169 ± 0.077 | 0.814 ± 0.078 |
+| LightGBM | 0.053 ± 0.026 | 0.934 ± 0.032 | 0.107 ± 0.065 | 0.872 ± 0.076 | 0.184 ± 0.068 | 0.785 ± 0.073 |
+| Stacking Ensemble | 0.108 ± 0.033 | 0.872 ± 0.038 | 0.103 ± 0.065 | 0.880 ± 0.073 | 0.221 ± 0.101 | 0.751 ± 0.106 |
+
+TABLE 3: Error-Rate Parity Metrics
+========================================================================================================================
+| Model | Gender TPR Gap | Gender FPR Gap | Gender EO Diff | Age TPR Gap | Age FPR Gap | Age EO Diff | Intersection TPR Gap | Intersection FPR Gap | Intersection EO Diff |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Logistic Regression | 0.080 ± 0.023 | 0.146 ± 0.072 | 0.154 ± 0.059 | 0.111 ± 0.038 | 0.088 ± 0.074 | 0.131 ± 0.059 | 0.187 ± 0.068 | 0.278 ± 0.110 | 0.312 ± 0.071 |
+| Decision Tree | 0.023 ± 0.025 | 0.117 ± 0.041 | 0.117 ± 0.041 | 0.029 ± 0.020 | 0.157 ± 0.088 | 0.159 ± 0.085 | 0.095 ± 0.024 | 0.356 ± 0.094 | 0.356 ± 0.094 |
+| Random Forest | 0.111 ± 0.062 | 0.070 ± 0.048 | 0.121 ± 0.053 | 0.198 ± 0.095 | 0.125 ± 0.065 | 0.211 ± 0.074 | 0.296 ± 0.079 | 0.188 ± 0.067 | 0.296 ± 0.078 |
+| XGBoost | 0.042 ± 0.036 | 0.086 ± 0.038 | 0.094 ± 0.034 | 0.081 ± 0.043 | 0.071 ± 0.054 | 0.106 ± 0.053 | 0.139 ± 0.077 | 0.242 ± 0.129 | 0.250 ± 0.129 |
+| LightGBM | 0.059 ± 0.027 | 0.058 ± 0.055 | 0.084 ± 0.036 | 0.078 ± 0.044 | 0.106 ± 0.115 | 0.143 ± 0.099 | 0.169 ± 0.084 | 0.242 ± 0.152 | 0.316 ± 0.088 |
+| Stacking Ensemble | 0.071 ± 0.036 | 0.202 ± 0.042 | 0.202 ± 0.042 | 0.091 ± 0.039 | 0.084 ± 0.049 | 0.097 ± 0.041 | 0.185 ± 0.071 | 0.366 ± 0.083 | 0.368 ± 0.082 |
+
+TABLE 4: False Rejection / FNR Gap
+========================================================================================================================
+| Model | Gender FNR Gap | Age FNR Gap | Intersection FNR Gap |
+|---|---:|---:|---:|
+| Logistic Regression | 0.080 ± 0.023 | 0.111 ± 0.038 | 0.187 ± 0.068 |
+| Decision Tree | 0.023 ± 0.025 | 0.029 ± 0.020 | 0.095 ± 0.024 |
+| Random Forest | 0.111 ± 0.062 | 0.198 ± 0.095 | 0.296 ± 0.079 |
+| XGBoost | 0.042 ± 0.036 | 0.081 ± 0.043 | 0.139 ± 0.077 |
+| LightGBM | 0.059 ± 0.027 | 0.078 ± 0.044 | 0.169 ± 0.084 |
+| Stacking Ensemble | 0.071 ± 0.036 | 0.091 ± 0.039 | 0.185 ± 0.071 |
+
+
+5-FOLD CROSS-VALIDATION: Without Sensitive Attributes
+================================================================================
+Running fold 1/5 for Without Sensitive Attributes...
+Running fold 2/5 for Without Sensitive Attributes...
+Running fold 3/5 for Without Sensitive Attributes...
+Running fold 4/5 for Without Sensitive Attributes...
+Running fold 5/5 for Without Sensitive Attributes...
+
+
+CV REPORT TABLES: Without Sensitive Attributes
+========================================================================================================================
+
+TABLE 1: Predictive Performance
+========================================================================================================================
+| Model | Accuracy | Precision | Recall | F1-score | Error Rate |
+|---|---:|---:|---:|---:|---:|
+| Logistic Regression | 0.747 ± 0.020 | 0.793 ± 0.013 | 0.864 ± 0.016 | 0.827 ± 0.014 | 0.253 ± 0.020 |
+| Decision Tree | 0.707 ± 0.020 | 0.761 ± 0.014 | 0.850 ± 0.055 | 0.802 ± 0.020 | 0.293 ± 0.020 |
+| Random Forest | 0.682 ± 0.037 | 0.859 ± 0.031 | 0.653 ± 0.033 | 0.742 ± 0.031 | 0.318 ± 0.037 |
+| XGBoost | 0.750 ± 0.015 | 0.778 ± 0.011 | 0.900 ± 0.021 | 0.834 ± 0.011 | 0.250 ± 0.015 |
+| LightGBM | 0.750 ± 0.025 | 0.789 ± 0.018 | 0.877 ± 0.022 | 0.831 ± 0.017 | 0.250 ± 0.025 |
+| Stacking Ensemble | 0.749 ± 0.009 | 0.778 ± 0.006 | 0.897 ± 0.019 | 0.833 ± 0.008 | 0.251 ± 0.009 |
+
+TABLE 2: Demographic Parity Metrics
+========================================================================================================================
+| Model | Gender DP Diff | Gender DI Ratio | Age DP Diff | Age DI Ratio | Intersection DP Diff | Intersection DI Ratio |
+|---|---:|---:|---:|---:|---:|---:|
+| Logistic Regression | 0.065 ± 0.050 | 0.918 ± 0.061 | 0.094 ± 0.048 | 0.884 ± 0.058 | 0.160 ± 0.084 | 0.809 ± 0.097 |
+| Decision Tree | 0.048 ± 0.030 | 0.944 ± 0.032 | 0.069 ± 0.043 | 0.917 ± 0.050 | 0.153 ± 0.054 | 0.826 ± 0.054 |
+| Random Forest | 0.084 ± 0.051 | 0.853 ± 0.084 | 0.156 ± 0.075 | 0.742 ± 0.109 | 0.221 ± 0.075 | 0.654 ± 0.096 |
+| XGBoost | 0.059 ± 0.016 | 0.929 ± 0.019 | 0.061 ± 0.055 | 0.927 ± 0.064 | 0.153 ± 0.079 | 0.825 ± 0.087 |
+| LightGBM | 0.024 ± 0.018 | 0.970 ± 0.024 | 0.058 ± 0.039 | 0.927 ± 0.048 | 0.126 ± 0.056 | 0.847 ± 0.066 |
+| Stacking Ensemble | 0.054 ± 0.027 | 0.935 ± 0.031 | 0.069 ± 0.059 | 0.919 ± 0.067 | 0.162 ± 0.088 | 0.818 ± 0.092 |
+
+TABLE 3: Error-Rate Parity Metrics
+========================================================================================================================
+| Model | Gender TPR Gap | Gender FPR Gap | Gender EO Diff | Age TPR Gap | Age FPR Gap | Age EO Diff | Intersection TPR Gap | Intersection FPR Gap | Intersection EO Diff |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Logistic Regression | 0.033 ± 0.027 | 0.135 ± 0.045 | 0.135 ± 0.045 | 0.087 ± 0.018 | 0.069 ± 0.070 | 0.104 ± 0.049 | 0.132 ± 0.022 | 0.311 ± 0.131 | 0.311 ± 0.131 |
+| Decision Tree | 0.032 ± 0.020 | 0.127 ± 0.048 | 0.127 ± 0.048 | 0.045 ± 0.035 | 0.150 ± 0.083 | 0.156 ± 0.073 | 0.113 ± 0.042 | 0.374 ± 0.091 | 0.374 ± 0.091 |
+| Random Forest | 0.088 ± 0.064 | 0.035 ± 0.013 | 0.090 ± 0.061 | 0.133 ± 0.110 | 0.075 ± 0.038 | 0.153 ± 0.095 | 0.233 ± 0.085 | 0.214 ± 0.054 | 0.242 ± 0.078 |
+| XGBoost | 0.044 ± 0.012 | 0.090 ± 0.055 | 0.098 ± 0.046 | 0.062 ± 0.030 | 0.140 ± 0.081 | 0.157 ± 0.059 | 0.125 ± 0.030 | 0.275 ± 0.118 | 0.279 ± 0.115 |
+| LightGBM | 0.039 ± 0.036 | 0.042 ± 0.014 | 0.058 ± 0.028 | 0.041 ± 0.016 | 0.098 ± 0.069 | 0.115 ± 0.049 | 0.123 ± 0.030 | 0.233 ± 0.108 | 0.242 ± 0.095 |
+| Stacking Ensemble | 0.046 ± 0.029 | 0.100 ± 0.059 | 0.108 ± 0.053 | 0.072 ± 0.037 | 0.085 ± 0.073 | 0.115 ± 0.055 | 0.147 ± 0.037 | 0.279 ± 0.156 | 0.302 ± 0.129 |
+
+TABLE 4: False Rejection / FNR Gap
+========================================================================================================================
+| Model | Gender FNR Gap | Age FNR Gap | Intersection FNR Gap |
+|---|---:|---:|---:|
+| Logistic Regression | 0.033 ± 0.027 | 0.087 ± 0.018 | 0.132 ± 0.022 |
+| Decision Tree | 0.032 ± 0.020 | 0.045 ± 0.035 | 0.113 ± 0.042 |
+| Random Forest | 0.088 ± 0.064 | 0.133 ± 0.110 | 0.233 ± 0.085 |
+| XGBoost | 0.044 ± 0.012 | 0.062 ± 0.030 | 0.125 ± 0.030 |
+| LightGBM | 0.039 ± 0.036 | 0.041 ± 0.016 | 0.123 ± 0.030 |
+| Stacking Ensemble | 0.046 ± 0.029 | 0.072 ± 0.037 | 0.147 ± 0.037 |
+
+
+5-FOLD CROSS-VALIDATION: Without Sensitive Attributes + Proxy-Reduced Features
+================================================================================
+Running fold 1/5 for Without Sensitive Attributes + Proxy-Reduced Features...
+Running fold 2/5 for Without Sensitive Attributes + Proxy-Reduced Features...
+Running fold 3/5 for Without Sensitive Attributes + Proxy-Reduced Features...
+Running fold 4/5 for Without Sensitive Attributes + Proxy-Reduced Features...
+Running fold 5/5 for Without Sensitive Attributes + Proxy-Reduced Features...
+
+
+CV REPORT TABLES: Without Sensitive Attributes + Proxy-Reduced Features
+========================================================================================================================
+
+TABLE 1: Predictive Performance
+========================================================================================================================
+| Model | Accuracy | Precision | Recall | F1-score | Error Rate |
+|---|---:|---:|---:|---:|---:|
+| Logistic Regression | 0.750 ± 0.015 | 0.789 ± 0.014 | 0.877 ± 0.017 | 0.831 ± 0.010 | 0.250 ± 0.015 |
+| Decision Tree | 0.713 ± 0.024 | 0.762 ± 0.015 | 0.860 ± 0.054 | 0.807 ± 0.022 | 0.287 ± 0.024 |
+| Random Forest | 0.686 ± 0.038 | 0.858 ± 0.027 | 0.660 ± 0.040 | 0.746 ± 0.034 | 0.314 ± 0.038 |
+| XGBoost | 0.751 ± 0.015 | 0.775 ± 0.013 | 0.909 ± 0.011 | 0.836 ± 0.009 | 0.249 ± 0.015 |
+| LightGBM | 0.761 ± 0.024 | 0.801 ± 0.016 | 0.877 ± 0.018 | 0.837 ± 0.017 | 0.239 ± 0.024 |
+| Stacking Ensemble | 0.756 ± 0.014 | 0.787 ± 0.008 | 0.893 ± 0.015 | 0.837 ± 0.010 | 0.244 ± 0.014 |
+
+TABLE 2: Demographic Parity Metrics
+========================================================================================================================
+| Model | Gender DP Diff | Gender DI Ratio | Age DP Diff | Age DI Ratio | Intersection DP Diff | Intersection DI Ratio |
+|---|---:|---:|---:|---:|---:|---:|
+| Logistic Regression | 0.030 ± 0.028 | 0.964 ± 0.031 | 0.056 ± 0.032 | 0.930 ± 0.040 | 0.106 ± 0.050 | 0.874 ± 0.054 |
+| Decision Tree | 0.052 ± 0.019 | 0.938 ± 0.019 | 0.064 ± 0.039 | 0.923 ± 0.045 | 0.128 ± 0.040 | 0.853 ± 0.040 |
+| Random Forest | 0.072 ± 0.014 | 0.874 ± 0.027 | 0.115 ± 0.047 | 0.807 ± 0.071 | 0.204 ± 0.055 | 0.681 ± 0.067 |
+| XGBoost | 0.050 ± 0.030 | 0.943 ± 0.033 | 0.052 ± 0.042 | 0.939 ± 0.048 | 0.127 ± 0.072 | 0.858 ± 0.074 |
+| LightGBM | 0.027 ± 0.022 | 0.965 ± 0.027 | 0.056 ± 0.040 | 0.930 ± 0.049 | 0.100 ± 0.049 | 0.877 ± 0.060 |
+| Stacking Ensemble | 0.053 ± 0.041 | 0.937 ± 0.043 | 0.069 ± 0.044 | 0.918 ± 0.051 | 0.165 ± 0.081 | 0.813 ± 0.081 |
+
+TABLE 3: Error-Rate Parity Metrics
+========================================================================================================================
+| Model | Gender TPR Gap | Gender FPR Gap | Gender EO Diff | Age TPR Gap | Age FPR Gap | Age EO Diff | Intersection TPR Gap | Intersection FPR Gap | Intersection EO Diff |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Logistic Regression | 0.034 ± 0.024 | 0.073 ± 0.065 | 0.087 ± 0.058 | 0.046 ± 0.014 | 0.039 ± 0.037 | 0.060 ± 0.025 | 0.077 ± 0.025 | 0.214 ± 0.059 | 0.214 ± 0.059 |
+| Decision Tree | 0.039 ± 0.019 | 0.124 ± 0.017 | 0.124 ± 0.017 | 0.041 ± 0.041 | 0.134 ± 0.081 | 0.143 ± 0.076 | 0.110 ± 0.043 | 0.347 ± 0.097 | 0.347 ± 0.097 |
+| Random Forest | 0.092 ± 0.024 | 0.062 ± 0.043 | 0.100 ± 0.029 | 0.093 ± 0.054 | 0.052 ± 0.029 | 0.109 ± 0.036 | 0.216 ± 0.043 | 0.201 ± 0.086 | 0.247 ± 0.063 |
+| XGBoost | 0.030 ± 0.030 | 0.132 ± 0.058 | 0.132 ± 0.058 | 0.044 ± 0.026 | 0.099 ± 0.053 | 0.107 ± 0.043 | 0.096 ± 0.050 | 0.256 ± 0.054 | 0.256 ± 0.054 |
+| LightGBM | 0.048 ± 0.026 | 0.105 ± 0.042 | 0.117 ± 0.029 | 0.047 ± 0.021 | 0.083 ± 0.046 | 0.089 ± 0.041 | 0.114 ± 0.010 | 0.238 ± 0.047 | 0.238 ± 0.047 |
+| Stacking Ensemble | 0.037 ± 0.031 | 0.122 ± 0.101 | 0.124 ± 0.099 | 0.058 ± 0.020 | 0.076 ± 0.041 | 0.086 ± 0.031 | 0.115 ± 0.042 | 0.294 ± 0.126 | 0.294 ± 0.126 |
+
+TABLE 4: False Rejection / FNR Gap
+========================================================================================================================
+| Model | Gender FNR Gap | Age FNR Gap | Intersection FNR Gap |
+|---|---:|---:|---:|
+| Logistic Regression | 0.034 ± 0.024 | 0.046 ± 0.014 | 0.077 ± 0.025 |
+| Decision Tree | 0.039 ± 0.019 | 0.041 ± 0.041 | 0.110 ± 0.043 |
+| Random Forest | 0.092 ± 0.024 | 0.093 ± 0.054 | 0.216 ± 0.043 |
+| XGBoost | 0.030 ± 0.030 | 0.044 ± 0.026 | 0.096 ± 0.050 |
+| LightGBM | 0.048 ± 0.026 | 0.047 ± 0.021 | 0.114 ± 0.010 |
+| Stacking Ensemble | 0.037 ± 0.031 | 0.058 ± 0.020 | 0.115 ± 0.042 |
+
+
+FINAL MAIN CROSS-VALIDATED TABLES: BASELINE VS NO-SENSITIVE VS PROXY-REDUCED MODELS
+========================================================================================================================
+
+TABLE 1: Predictive Performance
+========================================================================================================================
+| Model | Accuracy | Precision | Recall | F1-score | Error Rate |
+|---|---:|---:|---:|---:|---:|
+| Logistic Regression baseline | 0.751 ± 0.013 | 0.794 ± 0.008 | 0.870 ± 0.016 | 0.830 ± 0.010 | 0.249 ± 0.013 |
+| Decision Tree baseline | 0.704 ± 0.024 | 0.760 ± 0.016 | 0.844 ± 0.054 | 0.799 ± 0.021 | 0.296 ± 0.024 |
+| Random Forest baseline | 0.707 ± 0.039 | 0.864 ± 0.028 | 0.690 ± 0.046 | 0.767 ± 0.035 | 0.293 ± 0.039 |
+| XGBoost baseline | 0.730 ± 0.012 | 0.762 ± 0.008 | 0.894 ± 0.019 | 0.823 ± 0.009 | 0.270 ± 0.012 |
+| LightGBM baseline | 0.747 ± 0.011 | 0.785 ± 0.007 | 0.880 ± 0.018 | 0.830 ± 0.009 | 0.253 ± 0.011 |
+| Stacking Ensemble baseline | 0.749 ± 0.007 | 0.780 ± 0.005 | 0.894 ± 0.015 | 0.833 ± 0.006 | 0.251 ± 0.007 |
+| Logistic Regression no-sensitive | 0.747 ± 0.020 | 0.793 ± 0.013 | 0.864 ± 0.016 | 0.827 ± 0.014 | 0.253 ± 0.020 |
+| Decision Tree no-sensitive | 0.707 ± 0.020 | 0.761 ± 0.014 | 0.850 ± 0.055 | 0.802 ± 0.020 | 0.293 ± 0.020 |
+| Random Forest no-sensitive | 0.682 ± 0.037 | 0.859 ± 0.031 | 0.653 ± 0.033 | 0.742 ± 0.031 | 0.318 ± 0.037 |
+| XGBoost no-sensitive | 0.750 ± 0.015 | 0.778 ± 0.011 | 0.900 ± 0.021 | 0.834 ± 0.011 | 0.250 ± 0.015 |
+| LightGBM no-sensitive | 0.750 ± 0.025 | 0.789 ± 0.018 | 0.877 ± 0.022 | 0.831 ± 0.017 | 0.250 ± 0.025 |
+| Stacking Ensemble no-sensitive | 0.749 ± 0.009 | 0.778 ± 0.006 | 0.897 ± 0.019 | 0.833 ± 0.008 | 0.251 ± 0.009 |
+| Logistic Regression proxy-reduced | 0.750 ± 0.015 | 0.789 ± 0.014 | 0.877 ± 0.017 | 0.831 ± 0.010 | 0.250 ± 0.015 |
+| Decision Tree proxy-reduced | 0.713 ± 0.024 | 0.762 ± 0.015 | 0.860 ± 0.054 | 0.807 ± 0.022 | 0.287 ± 0.024 |
+| Random Forest proxy-reduced | 0.686 ± 0.038 | 0.858 ± 0.027 | 0.660 ± 0.040 | 0.746 ± 0.034 | 0.314 ± 0.038 |
+| XGBoost proxy-reduced | 0.751 ± 0.015 | 0.775 ± 0.013 | 0.909 ± 0.011 | 0.836 ± 0.009 | 0.249 ± 0.015 |
+| LightGBM proxy-reduced | 0.761 ± 0.024 | 0.801 ± 0.016 | 0.877 ± 0.018 | 0.837 ± 0.017 | 0.239 ± 0.024 |
+| Stacking Ensemble proxy-reduced | 0.756 ± 0.014 | 0.787 ± 0.008 | 0.893 ± 0.015 | 0.837 ± 0.010 | 0.244 ± 0.014 |
+
+TABLE 2: Demographic Parity Metrics
+========================================================================================================================
+| Model | Gender DP Diff | Gender DI Ratio | Age DP Diff | Age DI Ratio | Intersection DP Diff | Intersection DI Ratio |
+|---|---:|---:|---:|---:|---:|---:|
+| Logistic Regression baseline | 0.107 ± 0.052 | 0.867 ± 0.062 | 0.123 ± 0.062 | 0.851 ± 0.071 | 0.214 ± 0.096 | 0.749 ± 0.108 |
+| Decision Tree baseline | 0.036 ± 0.025 | 0.957 ± 0.026 | 0.061 ± 0.043 | 0.926 ± 0.049 | 0.117 ± 0.040 | 0.862 ± 0.040 |
+| Random Forest baseline | 0.126 ± 0.047 | 0.789 ± 0.079 | 0.223 ± 0.071 | 0.657 ± 0.092 | 0.295 ± 0.062 | 0.562 ± 0.070 |
+| XGBoost baseline | 0.063 ± 0.022 | 0.925 ± 0.026 | 0.083 ± 0.051 | 0.904 ± 0.058 | 0.169 ± 0.077 | 0.814 ± 0.078 |
+| LightGBM baseline | 0.053 ± 0.026 | 0.934 ± 0.032 | 0.107 ± 0.065 | 0.872 ± 0.076 | 0.184 ± 0.068 | 0.785 ± 0.073 |
+| Stacking Ensemble baseline | 0.108 ± 0.033 | 0.872 ± 0.038 | 0.103 ± 0.065 | 0.880 ± 0.073 | 0.221 ± 0.101 | 0.751 ± 0.106 |
+| Logistic Regression no-sensitive | 0.065 ± 0.050 | 0.918 ± 0.061 | 0.094 ± 0.048 | 0.884 ± 0.058 | 0.160 ± 0.084 | 0.809 ± 0.097 |
+| Decision Tree no-sensitive | 0.048 ± 0.030 | 0.944 ± 0.032 | 0.069 ± 0.043 | 0.917 ± 0.050 | 0.153 ± 0.054 | 0.826 ± 0.054 |
+| Random Forest no-sensitive | 0.084 ± 0.051 | 0.853 ± 0.084 | 0.156 ± 0.075 | 0.742 ± 0.109 | 0.221 ± 0.075 | 0.654 ± 0.096 |
+| XGBoost no-sensitive | 0.059 ± 0.016 | 0.929 ± 0.019 | 0.061 ± 0.055 | 0.927 ± 0.064 | 0.153 ± 0.079 | 0.825 ± 0.087 |
+| LightGBM no-sensitive | 0.024 ± 0.018 | 0.970 ± 0.024 | 0.058 ± 0.039 | 0.927 ± 0.048 | 0.126 ± 0.056 | 0.847 ± 0.066 |
+| Stacking Ensemble no-sensitive | 0.054 ± 0.027 | 0.935 ± 0.031 | 0.069 ± 0.059 | 0.919 ± 0.067 | 0.162 ± 0.088 | 0.818 ± 0.092 |
+| Logistic Regression proxy-reduced | 0.030 ± 0.028 | 0.964 ± 0.031 | 0.056 ± 0.032 | 0.930 ± 0.040 | 0.106 ± 0.050 | 0.874 ± 0.054 |
+| Decision Tree proxy-reduced | 0.052 ± 0.019 | 0.938 ± 0.019 | 0.064 ± 0.039 | 0.923 ± 0.045 | 0.128 ± 0.040 | 0.853 ± 0.040 |
+| Random Forest proxy-reduced | 0.072 ± 0.014 | 0.874 ± 0.027 | 0.115 ± 0.047 | 0.807 ± 0.071 | 0.204 ± 0.055 | 0.681 ± 0.067 |
+| XGBoost proxy-reduced | 0.050 ± 0.030 | 0.943 ± 0.033 | 0.052 ± 0.042 | 0.939 ± 0.048 | 0.127 ± 0.072 | 0.858 ± 0.074 |
+| LightGBM proxy-reduced | 0.027 ± 0.022 | 0.965 ± 0.027 | 0.056 ± 0.040 | 0.930 ± 0.049 | 0.100 ± 0.049 | 0.877 ± 0.060 |
+| Stacking Ensemble proxy-reduced | 0.053 ± 0.041 | 0.937 ± 0.043 | 0.069 ± 0.044 | 0.918 ± 0.051 | 0.165 ± 0.081 | 0.813 ± 0.081 |
+
+TABLE 3: Error-Rate Parity Metrics
+========================================================================================================================
+| Model | Gender TPR Gap | Gender FPR Gap | Gender EO Diff | Age TPR Gap | Age FPR Gap | Age EO Diff | Intersection TPR Gap | Intersection FPR Gap | Intersection EO Diff |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Logistic Regression baseline | 0.080 ± 0.023 | 0.146 ± 0.072 | 0.154 ± 0.059 | 0.111 ± 0.038 | 0.088 ± 0.074 | 0.131 ± 0.059 | 0.187 ± 0.068 | 0.278 ± 0.110 | 0.312 ± 0.071 |
+| Decision Tree baseline | 0.023 ± 0.025 | 0.117 ± 0.041 | 0.117 ± 0.041 | 0.029 ± 0.020 | 0.157 ± 0.088 | 0.159 ± 0.085 | 0.095 ± 0.024 | 0.356 ± 0.094 | 0.356 ± 0.094 |
+| Random Forest baseline | 0.111 ± 0.062 | 0.070 ± 0.048 | 0.121 ± 0.053 | 0.198 ± 0.095 | 0.125 ± 0.065 | 0.211 ± 0.074 | 0.296 ± 0.079 | 0.188 ± 0.067 | 0.296 ± 0.078 |
+| XGBoost baseline | 0.042 ± 0.036 | 0.086 ± 0.038 | 0.094 ± 0.034 | 0.081 ± 0.043 | 0.071 ± 0.054 | 0.106 ± 0.053 | 0.139 ± 0.077 | 0.242 ± 0.129 | 0.250 ± 0.129 |
+| LightGBM baseline | 0.059 ± 0.027 | 0.058 ± 0.055 | 0.084 ± 0.036 | 0.078 ± 0.044 | 0.106 ± 0.115 | 0.143 ± 0.099 | 0.169 ± 0.084 | 0.242 ± 0.152 | 0.316 ± 0.088 |
+| Stacking Ensemble baseline | 0.071 ± 0.036 | 0.202 ± 0.042 | 0.202 ± 0.042 | 0.091 ± 0.039 | 0.084 ± 0.049 | 0.097 ± 0.041 | 0.185 ± 0.071 | 0.366 ± 0.083 | 0.368 ± 0.082 |
+| Logistic Regression no-sensitive | 0.033 ± 0.027 | 0.135 ± 0.045 | 0.135 ± 0.045 | 0.087 ± 0.018 | 0.069 ± 0.070 | 0.104 ± 0.049 | 0.132 ± 0.022 | 0.311 ± 0.131 | 0.311 ± 0.131 |
+| Decision Tree no-sensitive | 0.032 ± 0.020 | 0.127 ± 0.048 | 0.127 ± 0.048 | 0.045 ± 0.035 | 0.150 ± 0.083 | 0.156 ± 0.073 | 0.113 ± 0.042 | 0.374 ± 0.091 | 0.374 ± 0.091 |
+| Random Forest no-sensitive | 0.088 ± 0.064 | 0.035 ± 0.013 | 0.090 ± 0.061 | 0.133 ± 0.110 | 0.075 ± 0.038 | 0.153 ± 0.095 | 0.233 ± 0.085 | 0.214 ± 0.054 | 0.242 ± 0.078 |
+| XGBoost no-sensitive | 0.044 ± 0.012 | 0.090 ± 0.055 | 0.098 ± 0.046 | 0.062 ± 0.030 | 0.140 ± 0.081 | 0.157 ± 0.059 | 0.125 ± 0.030 | 0.275 ± 0.118 | 0.279 ± 0.115 |
+| LightGBM no-sensitive | 0.039 ± 0.036 | 0.042 ± 0.014 | 0.058 ± 0.028 | 0.041 ± 0.016 | 0.098 ± 0.069 | 0.115 ± 0.049 | 0.123 ± 0.030 | 0.233 ± 0.108 | 0.242 ± 0.095 |
+| Stacking Ensemble no-sensitive | 0.046 ± 0.029 | 0.100 ± 0.059 | 0.108 ± 0.053 | 0.072 ± 0.037 | 0.085 ± 0.073 | 0.115 ± 0.055 | 0.147 ± 0.037 | 0.279 ± 0.156 | 0.302 ± 0.129 |
+| Logistic Regression proxy-reduced | 0.034 ± 0.024 | 0.073 ± 0.065 | 0.087 ± 0.058 | 0.046 ± 0.014 | 0.039 ± 0.037 | 0.060 ± 0.025 | 0.077 ± 0.025 | 0.214 ± 0.059 | 0.214 ± 0.059 |
+| Decision Tree proxy-reduced | 0.039 ± 0.019 | 0.124 ± 0.017 | 0.124 ± 0.017 | 0.041 ± 0.041 | 0.134 ± 0.081 | 0.143 ± 0.076 | 0.110 ± 0.043 | 0.347 ± 0.097 | 0.347 ± 0.097 |
+| Random Forest proxy-reduced | 0.092 ± 0.024 | 0.062 ± 0.043 | 0.100 ± 0.029 | 0.093 ± 0.054 | 0.052 ± 0.029 | 0.109 ± 0.036 | 0.216 ± 0.043 | 0.201 ± 0.086 | 0.247 ± 0.063 |
+| XGBoost proxy-reduced | 0.030 ± 0.030 | 0.132 ± 0.058 | 0.132 ± 0.058 | 0.044 ± 0.026 | 0.099 ± 0.053 | 0.107 ± 0.043 | 0.096 ± 0.050 | 0.256 ± 0.054 | 0.256 ± 0.054 |
+| LightGBM proxy-reduced | 0.048 ± 0.026 | 0.105 ± 0.042 | 0.117 ± 0.029 | 0.047 ± 0.021 | 0.083 ± 0.046 | 0.089 ± 0.041 | 0.114 ± 0.010 | 0.238 ± 0.047 | 0.238 ± 0.047 |
+| Stacking Ensemble proxy-reduced | 0.037 ± 0.031 | 0.122 ± 0.101 | 0.124 ± 0.099 | 0.058 ± 0.020 | 0.076 ± 0.041 | 0.086 ± 0.031 | 0.115 ± 0.042 | 0.294 ± 0.126 | 0.294 ± 0.126 |
+
+TABLE 4: False Rejection / FNR Gap
+========================================================================================================================
+| Model | Gender FNR Gap | Age FNR Gap | Intersection FNR Gap |
+|---|---:|---:|---:|
+| Logistic Regression baseline | 0.080 ± 0.023 | 0.111 ± 0.038 | 0.187 ± 0.068 |
+| Decision Tree baseline | 0.023 ± 0.025 | 0.029 ± 0.020 | 0.095 ± 0.024 |
+| Random Forest baseline | 0.111 ± 0.062 | 0.198 ± 0.095 | 0.296 ± 0.079 |
+| XGBoost baseline | 0.042 ± 0.036 | 0.081 ± 0.043 | 0.139 ± 0.077 |
+| LightGBM baseline | 0.059 ± 0.027 | 0.078 ± 0.044 | 0.169 ± 0.084 |
+| Stacking Ensemble baseline | 0.071 ± 0.036 | 0.091 ± 0.039 | 0.185 ± 0.071 |
+| Logistic Regression no-sensitive | 0.033 ± 0.027 | 0.087 ± 0.018 | 0.132 ± 0.022 |
+| Decision Tree no-sensitive | 0.032 ± 0.020 | 0.045 ± 0.035 | 0.113 ± 0.042 |
+| Random Forest no-sensitive | 0.088 ± 0.064 | 0.133 ± 0.110 | 0.233 ± 0.085 |
+| XGBoost no-sensitive | 0.044 ± 0.012 | 0.062 ± 0.030 | 0.125 ± 0.030 |
+| LightGBM no-sensitive | 0.039 ± 0.036 | 0.041 ± 0.016 | 0.123 ± 0.030 |
+| Stacking Ensemble no-sensitive | 0.046 ± 0.029 | 0.072 ± 0.037 | 0.147 ± 0.037 |
+| Logistic Regression proxy-reduced | 0.034 ± 0.024 | 0.046 ± 0.014 | 0.077 ± 0.025 |
+| Decision Tree proxy-reduced | 0.039 ± 0.019 | 0.041 ± 0.041 | 0.110 ± 0.043 |
+| Random Forest proxy-reduced | 0.092 ± 0.024 | 0.093 ± 0.054 | 0.216 ± 0.043 |
+| XGBoost proxy-reduced | 0.030 ± 0.030 | 0.044 ± 0.026 | 0.096 ± 0.050 |
+| LightGBM proxy-reduced | 0.048 ± 0.026 | 0.047 ± 0.021 | 0.114 ± 0.010 |
+| Stacking Ensemble proxy-reduced | 0.037 ± 0.031 | 0.058 ± 0.020 | 0.115 ± 0.042 |
+
+
+5-FOLD CROSS-VALIDATION: TUNED XGBOOST PROXY-REDUCED
+================================================================================
+Running fold 1/5 for Tuned XGBoost proxy-reduced...
+Running fold 2/5 for Tuned XGBoost proxy-reduced...
+Running fold 3/5 for Tuned XGBoost proxy-reduced...
+Running fold 4/5 for Tuned XGBoost proxy-reduced...
+Running fold 5/5 for Tuned XGBoost proxy-reduced...
+
+
+CV REPORT TABLES: TUNED XGBOOST PROXY-REDUCED
+========================================================================================================================
+
+TABLE 1: Predictive Performance
+========================================================================================================================
+| Model | Accuracy | Precision | Recall | F1-score | Error Rate |
+|---|---:|---:|---:|---:|---:|
+| Tuned XGBoost proxy-reduced | 0.757 ± 0.023 | 0.794 ± 0.014 | 0.881 ± 0.018 | 0.835 ± 0.016 | 0.243 ± 0.023 |
+
+TABLE 2: Demographic Parity Metrics
+========================================================================================================================
+| Model | Gender DP Diff | Gender DI Ratio | Age DP Diff | Age DI Ratio | Intersection DP Diff | Intersection DI Ratio |
+|---|---:|---:|---:|---:|---:|---:|
+| Tuned XGBoost proxy-reduced | 0.045 ± 0.060 | 0.948 ± 0.066 | 0.073 ± 0.042 | 0.910 ± 0.050 | 0.174 ± 0.097 | 0.803 ± 0.098 |
+
+TABLE 3: Error-Rate Parity Metrics
+========================================================================================================================
+| Model | Gender TPR Gap | Gender FPR Gap | Gender EO Diff | Age TPR Gap | Age FPR Gap | Age EO Diff | Intersection TPR Gap | Intersection FPR Gap | Intersection EO Diff |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Tuned XGBoost proxy-reduced | 0.066 ± 0.030 | 0.144 ± 0.100 | 0.148 ± 0.095 | 0.053 ± 0.026 | 0.097 ± 0.052 | 0.106 ± 0.044 | 0.138 ± 0.041 | 0.348 ± 0.150 | 0.362 ± 0.124 |
+
+TABLE 4: False Rejection / FNR Gap
+========================================================================================================================
+| Model | Gender FNR Gap | Age FNR Gap | Intersection FNR Gap |
+|---|---:|---:|---:|
+| Tuned XGBoost proxy-reduced | 0.066 ± 0.030 | 0.053 ± 0.026 | 0.138 ± 0.041 |
+
+
+5-FOLD CROSS-VALIDATION: TUNED LIGHTGBM PROXY-REDUCED
+================================================================================
+Running fold 1/5 for Tuned LightGBM proxy-reduced...
+Running fold 2/5 for Tuned LightGBM proxy-reduced...
+Running fold 3/5 for Tuned LightGBM proxy-reduced...
+Running fold 4/5 for Tuned LightGBM proxy-reduced...
+Running fold 5/5 for Tuned LightGBM proxy-reduced...
+
+
+CV REPORT TABLES: TUNED LIGHTGBM PROXY-REDUCED
+========================================================================================================================
+
+TABLE 1: Predictive Performance
+========================================================================================================================
+| Model | Accuracy | Precision | Recall | F1-score | Error Rate |
+|---|---:|---:|---:|---:|---:|
+| Tuned LightGBM proxy-reduced | 0.755 ± 0.027 | 0.796 ± 0.018 | 0.874 ± 0.018 | 0.833 ± 0.018 | 0.245 ± 0.027 |
+
+TABLE 2: Demographic Parity Metrics
+========================================================================================================================
+| Model | Gender DP Diff | Gender DI Ratio | Age DP Diff | Age DI Ratio | Intersection DP Diff | Intersection DI Ratio |
+|---|---:|---:|---:|---:|---:|---:|
+| Tuned LightGBM proxy-reduced | 0.038 ± 0.028 | 0.952 ± 0.035 | 0.061 ± 0.054 | 0.924 ± 0.067 | 0.119 ± 0.069 | 0.858 ± 0.081 |
+
+TABLE 3: Error-Rate Parity Metrics
+========================================================================================================================
+| Model | Gender TPR Gap | Gender FPR Gap | Gender EO Diff | Age TPR Gap | Age FPR Gap | Age EO Diff | Intersection TPR Gap | Intersection FPR Gap | Intersection EO Diff |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Tuned LightGBM proxy-reduced | 0.051 ± 0.017 | 0.084 ± 0.067 | 0.097 ± 0.055 | 0.034 ± 0.016 | 0.143 ± 0.063 | 0.144 ± 0.061 | 0.103 ± 0.030 | 0.290 ± 0.053 | 0.290 ± 0.053 |
+
+TABLE 4: False Rejection / FNR Gap
+========================================================================================================================
+| Model | Gender FNR Gap | Age FNR Gap | Intersection FNR Gap |
+|---|---:|---:|---:|
+| Tuned LightGBM proxy-reduced | 0.051 ± 0.017 | 0.034 ± 0.016 | 0.103 ± 0.030 |
+
+
+5-FOLD CROSS-VALIDATION: IN-PROCESSING MITIGATION
+================================================================================
+Running fold 1/5 for Fairlearn LR...
+Running fold 2/5 for Fairlearn LR...
+Running fold 3/5 for Fairlearn LR...
+Running fold 4/5 for Fairlearn LR...
+Running fold 5/5 for Fairlearn LR...
+
+
+CV REPORT TABLES: IN-PROCESSING MITIGATION
+========================================================================================================================
+
+TABLE 1: Predictive Performance
+========================================================================================================================
+| Model | Accuracy | Precision | Recall | F1-score | Error Rate |
+|---|---:|---:|---:|---:|---:|
+| Fairlearn LR - Gender Demographic Parity | 0.741 ± 0.027 | 0.788 ± 0.016 | 0.861 ± 0.028 | 0.823 ± 0.020 | 0.259 ± 0.027 |
+| Fairlearn LR - Age Demographic Parity | 0.737 ± 0.027 | 0.784 ± 0.013 | 0.861 ± 0.031 | 0.821 ± 0.020 | 0.263 ± 0.027 |
+| Fairlearn LR - Intersection Demographic Parity | 0.734 ± 0.034 | 0.777 ± 0.019 | 0.869 ± 0.033 | 0.820 ± 0.025 | 0.266 ± 0.034 |
+
+TABLE 2: Demographic Parity Metrics
+========================================================================================================================
+| Model | Gender DP Diff | Gender DI Ratio | Age DP Diff | Age DI Ratio | Intersection DP Diff | Intersection DI Ratio |
+|---|---:|---:|---:|---:|---:|---:|
+| Fairlearn LR - Gender Demographic Parity | 0.082 ± 0.038 | 0.900 ± 0.042 | 0.090 ± 0.058 | 0.890 ± 0.069 | 0.211 ± 0.126 | 0.765 ± 0.126 |
+| Fairlearn LR - Age Demographic Parity | 0.065 ± 0.065 | 0.920 ± 0.078 | 0.078 ± 0.022 | 0.903 ± 0.028 | 0.154 ± 0.044 | 0.815 ± 0.052 |
+| Fairlearn LR - Intersection Demographic Parity | 0.059 ± 0.041 | 0.930 ± 0.046 | 0.045 ± 0.026 | 0.945 ± 0.031 | 0.118 ± 0.064 | 0.863 ± 0.064 |
+
+TABLE 3: Error-Rate Parity Metrics
+========================================================================================================================
+| Model | Gender TPR Gap | Gender FPR Gap | Gender EO Diff | Age TPR Gap | Age FPR Gap | Age EO Diff | Intersection TPR Gap | Intersection FPR Gap | Intersection EO Diff |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Fairlearn LR - Gender Demographic Parity | 0.055 ± 0.042 | 0.130 ± 0.130 | 0.154 ± 0.116 | 0.105 ± 0.007 | 0.112 ± 0.074 | 0.140 ± 0.049 | 0.184 ± 0.034 | 0.369 ± 0.148 | 0.369 ± 0.148 |
+| Fairlearn LR - Age Demographic Parity | 0.053 ± 0.047 | 0.099 ± 0.069 | 0.104 ± 0.064 | 0.056 ± 0.021 | 0.113 ± 0.072 | 0.124 ± 0.059 | 0.104 ± 0.035 | 0.296 ± 0.109 | 0.296 ± 0.109 |
+| Fairlearn LR - Intersection Demographic Parity | 0.043 ± 0.019 | 0.101 ± 0.106 | 0.109 ± 0.102 | 0.041 ± 0.029 | 0.098 ± 0.061 | 0.099 ± 0.060 | 0.093 ± 0.034 | 0.266 ± 0.118 | 0.266 ± 0.118 |
+
+TABLE 4: False Rejection / FNR Gap
+========================================================================================================================
+| Model | Gender FNR Gap | Age FNR Gap | Intersection FNR Gap |
+|---|---:|---:|---:|
+| Fairlearn LR - Gender Demographic Parity | 0.055 ± 0.042 | 0.105 ± 0.007 | 0.184 ± 0.034 |
+| Fairlearn LR - Age Demographic Parity | 0.053 ± 0.047 | 0.056 ± 0.021 | 0.104 ± 0.035 |
+| Fairlearn LR - Intersection Demographic Parity | 0.043 ± 0.019 | 0.041 ± 0.029 | 0.093 ± 0.034 |
+
+
+5-FOLD CROSS-VALIDATION: POST-PROCESSING MITIGATION
+================================================================================
+Running fold 1/5 for ThresholdOptimizer...
+Running fold 2/5 for ThresholdOptimizer...
+Running fold 3/5 for ThresholdOptimizer...
+Running fold 4/5 for ThresholdOptimizer...
+Running fold 5/5 for ThresholdOptimizer...
+
+
+CV REPORT TABLES: POST-PROCESSING MITIGATION
+========================================================================================================================
+
+TABLE 1: Predictive Performance
+========================================================================================================================
+| Model | Accuracy | Precision | Recall | F1-score | Error Rate |
+|---|---:|---:|---:|---:|---:|
+| XGBoost no-sensitive + ThresholdOptimizer Gender DP | 0.719 ± 0.034 | 0.832 ± 0.013 | 0.750 ± 0.050 | 0.788 ± 0.032 | 0.281 ± 0.034 |
+| XGBoost no-sensitive + ThresholdOptimizer Age DP | 0.715 ± 0.027 | 0.828 ± 0.023 | 0.749 ± 0.034 | 0.786 ± 0.022 | 0.285 ± 0.027 |
+| XGBoost no-sensitive + ThresholdOptimizer Intersection DP | 0.717 ± 0.035 | 0.820 ± 0.021 | 0.763 ± 0.043 | 0.790 ± 0.030 | 0.283 ± 0.035 |
+| XGBoost no-sensitive + ThresholdOptimizer Intersection EO | 0.700 ± 0.035 | 0.801 ± 0.015 | 0.760 ± 0.046 | 0.779 ± 0.031 | 0.300 ± 0.035 |
+
+TABLE 2: Demographic Parity Metrics
+========================================================================================================================
+| Model | Gender DP Diff | Gender DI Ratio | Age DP Diff | Age DI Ratio | Intersection DP Diff | Intersection DI Ratio |
+|---|---:|---:|---:|---:|---:|---:|
+| XGBoost no-sensitive + ThresholdOptimizer Gender DP | 0.022 ± 0.029 | 0.965 ± 0.047 | 0.104 ± 0.086 | 0.847 ± 0.127 | 0.183 ± 0.132 | 0.756 ± 0.172 |
+| XGBoost no-sensitive + ThresholdOptimizer Age DP | 0.021 ± 0.020 | 0.969 ± 0.028 | 0.040 ± 0.026 | 0.940 ± 0.037 | 0.119 ± 0.054 | 0.827 ± 0.072 |
+| XGBoost no-sensitive + ThresholdOptimizer Intersection DP | 0.040 ± 0.011 | 0.941 ± 0.014 | 0.038 ± 0.025 | 0.945 ± 0.035 | 0.122 ± 0.057 | 0.832 ± 0.070 |
+| XGBoost no-sensitive + ThresholdOptimizer Intersection EO | 0.046 ± 0.033 | 0.932 ± 0.048 | 0.072 ± 0.047 | 0.899 ± 0.065 | 0.165 ± 0.067 | 0.783 ± 0.080 |
+
+TABLE 3: Error-Rate Parity Metrics
+========================================================================================================================
+| Model | Gender TPR Gap | Gender FPR Gap | Gender EO Diff | Age TPR Gap | Age FPR Gap | Age EO Diff | Intersection TPR Gap | Intersection FPR Gap | Intersection EO Diff |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| XGBoost no-sensitive + ThresholdOptimizer Gender DP | 0.049 ± 0.035 | 0.095 ± 0.054 | 0.108 ± 0.039 | 0.105 ± 0.033 | 0.143 ± 0.083 | 0.158 ± 0.061 | 0.201 ± 0.080 | 0.296 ± 0.065 | 0.296 ± 0.065 |
+| XGBoost no-sensitive + ThresholdOptimizer Age DP | 0.067 ± 0.011 | 0.051 ± 0.038 | 0.078 ± 0.026 | 0.044 ± 0.048 | 0.166 ± 0.099 | 0.170 ± 0.097 | 0.169 ± 0.042 | 0.303 ± 0.111 | 0.309 ± 0.107 |
+| XGBoost no-sensitive + ThresholdOptimizer Intersection DP | 0.054 ± 0.042 | 0.086 ± 0.064 | 0.111 ± 0.052 | 0.049 ± 0.034 | 0.155 ± 0.109 | 0.155 ± 0.109 | 0.145 ± 0.052 | 0.278 ± 0.118 | 0.278 ± 0.118 |
+| XGBoost no-sensitive + ThresholdOptimizer Intersection EO | 0.066 ± 0.055 | 0.038 ± 0.029 | 0.081 ± 0.050 | 0.089 ± 0.021 | 0.118 ± 0.079 | 0.132 ± 0.069 | 0.197 ± 0.055 | 0.231 ± 0.096 | 0.280 ± 0.040 |
+
+TABLE 4: False Rejection / FNR Gap
+========================================================================================================================
+| Model | Gender FNR Gap | Age FNR Gap | Intersection FNR Gap |
+|---|---:|---:|---:|
+| XGBoost no-sensitive + ThresholdOptimizer Gender DP | 0.049 ± 0.035 | 0.105 ± 0.033 | 0.201 ± 0.080 |
+| XGBoost no-sensitive + ThresholdOptimizer Age DP | 0.067 ± 0.011 | 0.044 ± 0.048 | 0.169 ± 0.042 |
+| XGBoost no-sensitive + ThresholdOptimizer Intersection DP | 0.054 ± 0.042 | 0.049 ± 0.034 | 0.145 ± 0.052 |
+| XGBoost no-sensitive + ThresholdOptimizer Intersection EO | 0.066 ± 0.055 | 0.089 ± 0.021 | 0.197 ± 0.055 |
+
+
+FINAL FULL CROSS-VALIDATED RESULTS: ALL MODELS AND MITIGATION STRATEGIES
+========================================================================================================================
+
+TABLE 1: Predictive Performance
+========================================================================================================================
+| Model | Accuracy | Precision | Recall | F1-score | Error Rate |
+|---|---:|---:|---:|---:|---:|
+| Logistic Regression baseline | 0.751 ± 0.013 | 0.794 ± 0.008 | 0.870 ± 0.016 | 0.830 ± 0.010 | 0.249 ± 0.013 |
+| Decision Tree baseline | 0.704 ± 0.024 | 0.760 ± 0.016 | 0.844 ± 0.054 | 0.799 ± 0.021 | 0.296 ± 0.024 |
+| Random Forest baseline | 0.707 ± 0.039 | 0.864 ± 0.028 | 0.690 ± 0.046 | 0.767 ± 0.035 | 0.293 ± 0.039 |
+| XGBoost baseline | 0.730 ± 0.012 | 0.762 ± 0.008 | 0.894 ± 0.019 | 0.823 ± 0.009 | 0.270 ± 0.012 |
+| LightGBM baseline | 0.747 ± 0.011 | 0.785 ± 0.007 | 0.880 ± 0.018 | 0.830 ± 0.009 | 0.253 ± 0.011 |
+| Stacking Ensemble baseline | 0.749 ± 0.007 | 0.780 ± 0.005 | 0.894 ± 0.015 | 0.833 ± 0.006 | 0.251 ± 0.007 |
+| Logistic Regression no-sensitive | 0.747 ± 0.020 | 0.793 ± 0.013 | 0.864 ± 0.016 | 0.827 ± 0.014 | 0.253 ± 0.020 |
+| Decision Tree no-sensitive | 0.707 ± 0.020 | 0.761 ± 0.014 | 0.850 ± 0.055 | 0.802 ± 0.020 | 0.293 ± 0.020 |
+| Random Forest no-sensitive | 0.682 ± 0.037 | 0.859 ± 0.031 | 0.653 ± 0.033 | 0.742 ± 0.031 | 0.318 ± 0.037 |
+| XGBoost no-sensitive | 0.750 ± 0.015 | 0.778 ± 0.011 | 0.900 ± 0.021 | 0.834 ± 0.011 | 0.250 ± 0.015 |
+| LightGBM no-sensitive | 0.750 ± 0.025 | 0.789 ± 0.018 | 0.877 ± 0.022 | 0.831 ± 0.017 | 0.250 ± 0.025 |
+| Stacking Ensemble no-sensitive | 0.749 ± 0.009 | 0.778 ± 0.006 | 0.897 ± 0.019 | 0.833 ± 0.008 | 0.251 ± 0.009 |
+| Logistic Regression proxy-reduced | 0.750 ± 0.015 | 0.789 ± 0.014 | 0.877 ± 0.017 | 0.831 ± 0.010 | 0.250 ± 0.015 |
+| Decision Tree proxy-reduced | 0.713 ± 0.024 | 0.762 ± 0.015 | 0.860 ± 0.054 | 0.807 ± 0.022 | 0.287 ± 0.024 |
+| Random Forest proxy-reduced | 0.686 ± 0.038 | 0.858 ± 0.027 | 0.660 ± 0.040 | 0.746 ± 0.034 | 0.314 ± 0.038 |
+| XGBoost proxy-reduced | 0.751 ± 0.015 | 0.775 ± 0.013 | 0.909 ± 0.011 | 0.836 ± 0.009 | 0.249 ± 0.015 |
+| LightGBM proxy-reduced | 0.761 ± 0.024 | 0.801 ± 0.016 | 0.877 ± 0.018 | 0.837 ± 0.017 | 0.239 ± 0.024 |
+| Stacking Ensemble proxy-reduced | 0.756 ± 0.014 | 0.787 ± 0.008 | 0.893 ± 0.015 | 0.837 ± 0.010 | 0.244 ± 0.014 |
+| Tuned XGBoost proxy-reduced | 0.757 ± 0.023 | 0.794 ± 0.014 | 0.881 ± 0.018 | 0.835 ± 0.016 | 0.243 ± 0.023 |
+| Tuned LightGBM proxy-reduced | 0.755 ± 0.027 | 0.796 ± 0.018 | 0.874 ± 0.018 | 0.833 ± 0.018 | 0.245 ± 0.027 |
+| Fairlearn LR - Gender Demographic Parity | 0.741 ± 0.027 | 0.788 ± 0.016 | 0.861 ± 0.028 | 0.823 ± 0.020 | 0.259 ± 0.027 |
+| Fairlearn LR - Age Demographic Parity | 0.737 ± 0.027 | 0.784 ± 0.013 | 0.861 ± 0.031 | 0.821 ± 0.020 | 0.263 ± 0.027 |
+| Fairlearn LR - Intersection Demographic Parity | 0.734 ± 0.034 | 0.777 ± 0.019 | 0.869 ± 0.033 | 0.820 ± 0.025 | 0.266 ± 0.034 |
+| XGBoost no-sensitive + ThresholdOptimizer Gender DP | 0.719 ± 0.034 | 0.832 ± 0.013 | 0.750 ± 0.050 | 0.788 ± 0.032 | 0.281 ± 0.034 |
+| XGBoost no-sensitive + ThresholdOptimizer Age DP | 0.715 ± 0.027 | 0.828 ± 0.023 | 0.749 ± 0.034 | 0.786 ± 0.022 | 0.285 ± 0.027 |
+| XGBoost no-sensitive + ThresholdOptimizer Intersection DP | 0.717 ± 0.035 | 0.820 ± 0.021 | 0.763 ± 0.043 | 0.790 ± 0.030 | 0.283 ± 0.035 |
+| XGBoost no-sensitive + ThresholdOptimizer Intersection EO | 0.700 ± 0.035 | 0.801 ± 0.015 | 0.760 ± 0.046 | 0.779 ± 0.031 | 0.300 ± 0.035 |
+
+TABLE 2: Demographic Parity Metrics
+========================================================================================================================
+| Model | Gender DP Diff | Gender DI Ratio | Age DP Diff | Age DI Ratio | Intersection DP Diff | Intersection DI Ratio |
+|---|---:|---:|---:|---:|---:|---:|
+| Logistic Regression baseline | 0.107 ± 0.052 | 0.867 ± 0.062 | 0.123 ± 0.062 | 0.851 ± 0.071 | 0.214 ± 0.096 | 0.749 ± 0.108 |
+| Decision Tree baseline | 0.036 ± 0.025 | 0.957 ± 0.026 | 0.061 ± 0.043 | 0.926 ± 0.049 | 0.117 ± 0.040 | 0.862 ± 0.040 |
+| Random Forest baseline | 0.126 ± 0.047 | 0.789 ± 0.079 | 0.223 ± 0.071 | 0.657 ± 0.092 | 0.295 ± 0.062 | 0.562 ± 0.070 |
+| XGBoost baseline | 0.063 ± 0.022 | 0.925 ± 0.026 | 0.083 ± 0.051 | 0.904 ± 0.058 | 0.169 ± 0.077 | 0.814 ± 0.078 |
+| LightGBM baseline | 0.053 ± 0.026 | 0.934 ± 0.032 | 0.107 ± 0.065 | 0.872 ± 0.076 | 0.184 ± 0.068 | 0.785 ± 0.073 |
+| Stacking Ensemble baseline | 0.108 ± 0.033 | 0.872 ± 0.038 | 0.103 ± 0.065 | 0.880 ± 0.073 | 0.221 ± 0.101 | 0.751 ± 0.106 |
+| Logistic Regression no-sensitive | 0.065 ± 0.050 | 0.918 ± 0.061 | 0.094 ± 0.048 | 0.884 ± 0.058 | 0.160 ± 0.084 | 0.809 ± 0.097 |
+| Decision Tree no-sensitive | 0.048 ± 0.030 | 0.944 ± 0.032 | 0.069 ± 0.043 | 0.917 ± 0.050 | 0.153 ± 0.054 | 0.826 ± 0.054 |
+| Random Forest no-sensitive | 0.084 ± 0.051 | 0.853 ± 0.084 | 0.156 ± 0.075 | 0.742 ± 0.109 | 0.221 ± 0.075 | 0.654 ± 0.096 |
+| XGBoost no-sensitive | 0.059 ± 0.016 | 0.929 ± 0.019 | 0.061 ± 0.055 | 0.927 ± 0.064 | 0.153 ± 0.079 | 0.825 ± 0.087 |
+| LightGBM no-sensitive | 0.024 ± 0.018 | 0.970 ± 0.024 | 0.058 ± 0.039 | 0.927 ± 0.048 | 0.126 ± 0.056 | 0.847 ± 0.066 |
+| Stacking Ensemble no-sensitive | 0.054 ± 0.027 | 0.935 ± 0.031 | 0.069 ± 0.059 | 0.919 ± 0.067 | 0.162 ± 0.088 | 0.818 ± 0.092 |
+| Logistic Regression proxy-reduced | 0.030 ± 0.028 | 0.964 ± 0.031 | 0.056 ± 0.032 | 0.930 ± 0.040 | 0.106 ± 0.050 | 0.874 ± 0.054 |
+| Decision Tree proxy-reduced | 0.052 ± 0.019 | 0.938 ± 0.019 | 0.064 ± 0.039 | 0.923 ± 0.045 | 0.128 ± 0.040 | 0.853 ± 0.040 |
+| Random Forest proxy-reduced | 0.072 ± 0.014 | 0.874 ± 0.027 | 0.115 ± 0.047 | 0.807 ± 0.071 | 0.204 ± 0.055 | 0.681 ± 0.067 |
+| XGBoost proxy-reduced | 0.050 ± 0.030 | 0.943 ± 0.033 | 0.052 ± 0.042 | 0.939 ± 0.048 | 0.127 ± 0.072 | 0.858 ± 0.074 |
+| LightGBM proxy-reduced | 0.027 ± 0.022 | 0.965 ± 0.027 | 0.056 ± 0.040 | 0.930 ± 0.049 | 0.100 ± 0.049 | 0.877 ± 0.060 |
+| Stacking Ensemble proxy-reduced | 0.053 ± 0.041 | 0.937 ± 0.043 | 0.069 ± 0.044 | 0.918 ± 0.051 | 0.165 ± 0.081 | 0.813 ± 0.081 |
+| Tuned XGBoost proxy-reduced | 0.045 ± 0.060 | 0.948 ± 0.066 | 0.073 ± 0.042 | 0.910 ± 0.050 | 0.174 ± 0.097 | 0.803 ± 0.098 |
+| Tuned LightGBM proxy-reduced | 0.038 ± 0.028 | 0.952 ± 0.035 | 0.061 ± 0.054 | 0.924 ± 0.067 | 0.119 ± 0.069 | 0.858 ± 0.081 |
+| Fairlearn LR - Gender Demographic Parity | 0.082 ± 0.038 | 0.900 ± 0.042 | 0.090 ± 0.058 | 0.890 ± 0.069 | 0.211 ± 0.126 | 0.765 ± 0.126 |
+| Fairlearn LR - Age Demographic Parity | 0.065 ± 0.065 | 0.920 ± 0.078 | 0.078 ± 0.022 | 0.903 ± 0.028 | 0.154 ± 0.044 | 0.815 ± 0.052 |
+| Fairlearn LR - Intersection Demographic Parity | 0.059 ± 0.041 | 0.930 ± 0.046 | 0.045 ± 0.026 | 0.945 ± 0.031 | 0.118 ± 0.064 | 0.863 ± 0.064 |
+| XGBoost no-sensitive + ThresholdOptimizer Gender DP | 0.022 ± 0.029 | 0.965 ± 0.047 | 0.104 ± 0.086 | 0.847 ± 0.127 | 0.183 ± 0.132 | 0.756 ± 0.172 |
+| XGBoost no-sensitive + ThresholdOptimizer Age DP | 0.021 ± 0.020 | 0.969 ± 0.028 | 0.040 ± 0.026 | 0.940 ± 0.037 | 0.119 ± 0.054 | 0.827 ± 0.072 |
+| XGBoost no-sensitive + ThresholdOptimizer Intersection DP | 0.040 ± 0.011 | 0.941 ± 0.014 | 0.038 ± 0.025 | 0.945 ± 0.035 | 0.122 ± 0.057 | 0.832 ± 0.070 |
+| XGBoost no-sensitive + ThresholdOptimizer Intersection EO | 0.046 ± 0.033 | 0.932 ± 0.048 | 0.072 ± 0.047 | 0.899 ± 0.065 | 0.165 ± 0.067 | 0.783 ± 0.080 |
+
+TABLE 3: Error-Rate Parity Metrics
+========================================================================================================================
+| Model | Gender TPR Gap | Gender FPR Gap | Gender EO Diff | Age TPR Gap | Age FPR Gap | Age EO Diff | Intersection TPR Gap | Intersection FPR Gap | Intersection EO Diff |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Logistic Regression baseline | 0.080 ± 0.023 | 0.146 ± 0.072 | 0.154 ± 0.059 | 0.111 ± 0.038 | 0.088 ± 0.074 | 0.131 ± 0.059 | 0.187 ± 0.068 | 0.278 ± 0.110 | 0.312 ± 0.071 |
+| Decision Tree baseline | 0.023 ± 0.025 | 0.117 ± 0.041 | 0.117 ± 0.041 | 0.029 ± 0.020 | 0.157 ± 0.088 | 0.159 ± 0.085 | 0.095 ± 0.024 | 0.356 ± 0.094 | 0.356 ± 0.094 |
+| Random Forest baseline | 0.111 ± 0.062 | 0.070 ± 0.048 | 0.121 ± 0.053 | 0.198 ± 0.095 | 0.125 ± 0.065 | 0.211 ± 0.074 | 0.296 ± 0.079 | 0.188 ± 0.067 | 0.296 ± 0.078 |
+| XGBoost baseline | 0.042 ± 0.036 | 0.086 ± 0.038 | 0.094 ± 0.034 | 0.081 ± 0.043 | 0.071 ± 0.054 | 0.106 ± 0.053 | 0.139 ± 0.077 | 0.242 ± 0.129 | 0.250 ± 0.129 |
+| LightGBM baseline | 0.059 ± 0.027 | 0.058 ± 0.055 | 0.084 ± 0.036 | 0.078 ± 0.044 | 0.106 ± 0.115 | 0.143 ± 0.099 | 0.169 ± 0.084 | 0.242 ± 0.152 | 0.316 ± 0.088 |
+| Stacking Ensemble baseline | 0.071 ± 0.036 | 0.202 ± 0.042 | 0.202 ± 0.042 | 0.091 ± 0.039 | 0.084 ± 0.049 | 0.097 ± 0.041 | 0.185 ± 0.071 | 0.366 ± 0.083 | 0.368 ± 0.082 |
+| Logistic Regression no-sensitive | 0.033 ± 0.027 | 0.135 ± 0.045 | 0.135 ± 0.045 | 0.087 ± 0.018 | 0.069 ± 0.070 | 0.104 ± 0.049 | 0.132 ± 0.022 | 0.311 ± 0.131 | 0.311 ± 0.131 |
+| Decision Tree no-sensitive | 0.032 ± 0.020 | 0.127 ± 0.048 | 0.127 ± 0.048 | 0.045 ± 0.035 | 0.150 ± 0.083 | 0.156 ± 0.073 | 0.113 ± 0.042 | 0.374 ± 0.091 | 0.374 ± 0.091 |
+| Random Forest no-sensitive | 0.088 ± 0.064 | 0.035 ± 0.013 | 0.090 ± 0.061 | 0.133 ± 0.110 | 0.075 ± 0.038 | 0.153 ± 0.095 | 0.233 ± 0.085 | 0.214 ± 0.054 | 0.242 ± 0.078 |
+| XGBoost no-sensitive | 0.044 ± 0.012 | 0.090 ± 0.055 | 0.098 ± 0.046 | 0.062 ± 0.030 | 0.140 ± 0.081 | 0.157 ± 0.059 | 0.125 ± 0.030 | 0.275 ± 0.118 | 0.279 ± 0.115 |
+| LightGBM no-sensitive | 0.039 ± 0.036 | 0.042 ± 0.014 | 0.058 ± 0.028 | 0.041 ± 0.016 | 0.098 ± 0.069 | 0.115 ± 0.049 | 0.123 ± 0.030 | 0.233 ± 0.108 | 0.242 ± 0.095 |
+| Stacking Ensemble no-sensitive | 0.046 ± 0.029 | 0.100 ± 0.059 | 0.108 ± 0.053 | 0.072 ± 0.037 | 0.085 ± 0.073 | 0.115 ± 0.055 | 0.147 ± 0.037 | 0.279 ± 0.156 | 0.302 ± 0.129 |
+| Logistic Regression proxy-reduced | 0.034 ± 0.024 | 0.073 ± 0.065 | 0.087 ± 0.058 | 0.046 ± 0.014 | 0.039 ± 0.037 | 0.060 ± 0.025 | 0.077 ± 0.025 | 0.214 ± 0.059 | 0.214 ± 0.059 |
+| Decision Tree proxy-reduced | 0.039 ± 0.019 | 0.124 ± 0.017 | 0.124 ± 0.017 | 0.041 ± 0.041 | 0.134 ± 0.081 | 0.143 ± 0.076 | 0.110 ± 0.043 | 0.347 ± 0.097 | 0.347 ± 0.097 |
+| Random Forest proxy-reduced | 0.092 ± 0.024 | 0.062 ± 0.043 | 0.100 ± 0.029 | 0.093 ± 0.054 | 0.052 ± 0.029 | 0.109 ± 0.036 | 0.216 ± 0.043 | 0.201 ± 0.086 | 0.247 ± 0.063 |
+| XGBoost proxy-reduced | 0.030 ± 0.030 | 0.132 ± 0.058 | 0.132 ± 0.058 | 0.044 ± 0.026 | 0.099 ± 0.053 | 0.107 ± 0.043 | 0.096 ± 0.050 | 0.256 ± 0.054 | 0.256 ± 0.054 |
+| LightGBM proxy-reduced | 0.048 ± 0.026 | 0.105 ± 0.042 | 0.117 ± 0.029 | 0.047 ± 0.021 | 0.083 ± 0.046 | 0.089 ± 0.041 | 0.114 ± 0.010 | 0.238 ± 0.047 | 0.238 ± 0.047 |
+| Stacking Ensemble proxy-reduced | 0.037 ± 0.031 | 0.122 ± 0.101 | 0.124 ± 0.099 | 0.058 ± 0.020 | 0.076 ± 0.041 | 0.086 ± 0.031 | 0.115 ± 0.042 | 0.294 ± 0.126 | 0.294 ± 0.126 |
+| Tuned XGBoost proxy-reduced | 0.066 ± 0.030 | 0.144 ± 0.100 | 0.148 ± 0.095 | 0.053 ± 0.026 | 0.097 ± 0.052 | 0.106 ± 0.044 | 0.138 ± 0.041 | 0.348 ± 0.150 | 0.362 ± 0.124 |
+| Tuned LightGBM proxy-reduced | 0.051 ± 0.017 | 0.084 ± 0.067 | 0.097 ± 0.055 | 0.034 ± 0.016 | 0.143 ± 0.063 | 0.144 ± 0.061 | 0.103 ± 0.030 | 0.290 ± 0.053 | 0.290 ± 0.053 |
+| Fairlearn LR - Gender Demographic Parity | 0.055 ± 0.042 | 0.130 ± 0.130 | 0.154 ± 0.116 | 0.105 ± 0.007 | 0.112 ± 0.074 | 0.140 ± 0.049 | 0.184 ± 0.034 | 0.369 ± 0.148 | 0.369 ± 0.148 |
+| Fairlearn LR - Age Demographic Parity | 0.053 ± 0.047 | 0.099 ± 0.069 | 0.104 ± 0.064 | 0.056 ± 0.021 | 0.113 ± 0.072 | 0.124 ± 0.059 | 0.104 ± 0.035 | 0.296 ± 0.109 | 0.296 ± 0.109 |
+| Fairlearn LR - Intersection Demographic Parity | 0.043 ± 0.019 | 0.101 ± 0.106 | 0.109 ± 0.102 | 0.041 ± 0.029 | 0.098 ± 0.061 | 0.099 ± 0.060 | 0.093 ± 0.034 | 0.266 ± 0.118 | 0.266 ± 0.118 |
+| XGBoost no-sensitive + ThresholdOptimizer Gender DP | 0.049 ± 0.035 | 0.095 ± 0.054 | 0.108 ± 0.039 | 0.105 ± 0.033 | 0.143 ± 0.083 | 0.158 ± 0.061 | 0.201 ± 0.080 | 0.296 ± 0.065 | 0.296 ± 0.065 |
+| XGBoost no-sensitive + ThresholdOptimizer Age DP | 0.067 ± 0.011 | 0.051 ± 0.038 | 0.078 ± 0.026 | 0.044 ± 0.048 | 0.166 ± 0.099 | 0.170 ± 0.097 | 0.169 ± 0.042 | 0.303 ± 0.111 | 0.309 ± 0.107 |
+| XGBoost no-sensitive + ThresholdOptimizer Intersection DP | 0.054 ± 0.042 | 0.086 ± 0.064 | 0.111 ± 0.052 | 0.049 ± 0.034 | 0.155 ± 0.109 | 0.155 ± 0.109 | 0.145 ± 0.052 | 0.278 ± 0.118 | 0.278 ± 0.118 |
+| XGBoost no-sensitive + ThresholdOptimizer Intersection EO | 0.066 ± 0.055 | 0.038 ± 0.029 | 0.081 ± 0.050 | 0.089 ± 0.021 | 0.118 ± 0.079 | 0.132 ± 0.069 | 0.197 ± 0.055 | 0.231 ± 0.096 | 0.280 ± 0.040 |
+
+TABLE 4: False Rejection / FNR Gap
+========================================================================================================================
+| Model | Gender FNR Gap | Age FNR Gap | Intersection FNR Gap |
+|---|---:|---:|---:|
+| Logistic Regression baseline | 0.080 ± 0.023 | 0.111 ± 0.038 | 0.187 ± 0.068 |
+| Decision Tree baseline | 0.023 ± 0.025 | 0.029 ± 0.020 | 0.095 ± 0.024 |
+| Random Forest baseline | 0.111 ± 0.062 | 0.198 ± 0.095 | 0.296 ± 0.079 |
+| XGBoost baseline | 0.042 ± 0.036 | 0.081 ± 0.043 | 0.139 ± 0.077 |
+| LightGBM baseline | 0.059 ± 0.027 | 0.078 ± 0.044 | 0.169 ± 0.084 |
+| Stacking Ensemble baseline | 0.071 ± 0.036 | 0.091 ± 0.039 | 0.185 ± 0.071 |
+| Logistic Regression no-sensitive | 0.033 ± 0.027 | 0.087 ± 0.018 | 0.132 ± 0.022 |
+| Decision Tree no-sensitive | 0.032 ± 0.020 | 0.045 ± 0.035 | 0.113 ± 0.042 |
+| Random Forest no-sensitive | 0.088 ± 0.064 | 0.133 ± 0.110 | 0.233 ± 0.085 |
+| XGBoost no-sensitive | 0.044 ± 0.012 | 0.062 ± 0.030 | 0.125 ± 0.030 |
+| LightGBM no-sensitive | 0.039 ± 0.036 | 0.041 ± 0.016 | 0.123 ± 0.030 |
+| Stacking Ensemble no-sensitive | 0.046 ± 0.029 | 0.072 ± 0.037 | 0.147 ± 0.037 |
+| Logistic Regression proxy-reduced | 0.034 ± 0.024 | 0.046 ± 0.014 | 0.077 ± 0.025 |
+| Decision Tree proxy-reduced | 0.039 ± 0.019 | 0.041 ± 0.041 | 0.110 ± 0.043 |
+| Random Forest proxy-reduced | 0.092 ± 0.024 | 0.093 ± 0.054 | 0.216 ± 0.043 |
+| XGBoost proxy-reduced | 0.030 ± 0.030 | 0.044 ± 0.026 | 0.096 ± 0.050 |
+| LightGBM proxy-reduced | 0.048 ± 0.026 | 0.047 ± 0.021 | 0.114 ± 0.010 |
+| Stacking Ensemble proxy-reduced | 0.037 ± 0.031 | 0.058 ± 0.020 | 0.115 ± 0.042 |
+| Tuned XGBoost proxy-reduced | 0.066 ± 0.030 | 0.053 ± 0.026 | 0.138 ± 0.041 |
+| Tuned LightGBM proxy-reduced | 0.051 ± 0.017 | 0.034 ± 0.016 | 0.103 ± 0.030 |
+| Fairlearn LR - Gender Demographic Parity | 0.055 ± 0.042 | 0.105 ± 0.007 | 0.184 ± 0.034 |
+| Fairlearn LR - Age Demographic Parity | 0.053 ± 0.047 | 0.056 ± 0.021 | 0.104 ± 0.035 |
+| Fairlearn LR - Intersection Demographic Parity | 0.043 ± 0.019 | 0.041 ± 0.029 | 0.093 ± 0.034 |
+| XGBoost no-sensitive + ThresholdOptimizer Gender DP | 0.049 ± 0.035 | 0.105 ± 0.033 | 0.201 ± 0.080 |
+| XGBoost no-sensitive + ThresholdOptimizer Age DP | 0.067 ± 0.011 | 0.044 ± 0.048 | 0.169 ± 0.042 |
+| XGBoost no-sensitive + ThresholdOptimizer Intersection DP | 0.054 ± 0.042 | 0.049 ± 0.034 | 0.145 ± 0.052 |
+| XGBoost no-sensitive + ThresholdOptimizer Intersection EO | 0.066 ± 0.055 | 0.089 ± 0.021 | 0.197 ± 0.055 |
+
+Saved CSV: results/final_cv_results_all_models.csv
+
+
+INTERPRETATION NOTES
+================================================================================
+
+1. Main results are reported with 5-fold cross-validation as mean +- standard deviation.
+2. Predictive metrics include accuracy, precision, recall, F1-score, and error rate.
+3. Demographic parity metrics include DP Difference and Disparate Impact Ratio.
+4. Error-rate parity metrics include TPR gap, FPR gap, FNR gap, and Equalized Odds Difference.
+5. TPR gap is also Equal Opportunity Difference because positive class = approved.
+6. FNR gap captures false rejection disparity: good applicants wrongly denied.
+7. FPR gap captures bad-risk applicants wrongly approved.
+8. The final full table compares baseline, no-sensitive, proxy-reduced, tuned models,
+   in-processing, and post-processing methods.
+9. Tuned XGBoost and LightGBM parameters were derived from RandomizedSearchCV on the
+   proxy-reduced feature set and are included as separate models for fairness comparison.
+
+
+
+SHAP EXPLAINABILITY ANALYSIS
+================================================================================
+
+Running SHAP analysis for: XGBoost Baseline
+--------------------------------------------------------------------------------
+
+XGBoost Baseline - SHAP model check Results
+------------------------------------------------------------
+Accuracy: 0.73
+Precision: 0.776
+Recall: 0.864
+F1-score: 0.818
+Error rate: 0.27
+
+Top 15 SHAP features for XGBoost Baseline:
+                     feature  mean_abs_shap
+        checking_account_A14       0.601401
+                    duration       0.263240
+               credit_amount       0.230090
+                         age       0.181488
+                 purpose_A41       0.162070
+          credit_history_A34       0.160037
+other_installment_plans_A143       0.129373
+                 purpose_A43       0.124689
+         savings_account_A65       0.109819
+            installment_rate       0.093210
+               property_A124       0.067851
+     personal_status_sex_A92       0.059747
+             residence_since       0.057001
+          other_debtors_A103       0.055882
+        employment_since_A74       0.053396
+
+  Saved: graphs/xgb_baseline_shap_importance.png
+
+Running SHAP analysis for: XGBoost Without Sensitive Attributes
+--------------------------------------------------------------------------------
+
+XGBoost Without Sensitive Attributes - SHAP model check Results
+------------------------------------------------------------
+Accuracy: 0.715
+Precision: 0.771
+Recall: 0.843
+F1-score: 0.805
+Error rate: 0.285
+
+Top 15 SHAP features for XGBoost Without Sensitive Attributes:
+                     feature  mean_abs_shap
+        checking_account_A14       0.599249
+               credit_amount       0.272614
+                    duration       0.226290
+          credit_history_A34       0.179919
+                 purpose_A41       0.173201
+other_installment_plans_A143       0.146456
+         savings_account_A65       0.119170
+                 purpose_A43       0.113322
+            installment_rate       0.104077
+                housing_A152       0.082354
+        employment_since_A72       0.072208
+          other_debtors_A103       0.067093
+             residence_since       0.065272
+               property_A124       0.055880
+              telephone_A192       0.042526
+
+  Saved: graphs/xgb_no_sensitive_shap_importance.png
+
+Running SHAP analysis for: XGBoost Proxy-Reduced
+--------------------------------------------------------------------------------
+
+XGBoost Proxy-Reduced - SHAP model check Results
+------------------------------------------------------------
+Accuracy: 0.725
+Precision: 0.761
+Recall: 0.886
+F1-score: 0.818
+Error rate: 0.275
+
+Top 15 SHAP features for XGBoost Proxy-Reduced:
+                     feature  mean_abs_shap
+        checking_account_A14       0.614556
+               credit_amount       0.257549
+                    duration       0.248668
+          credit_history_A34       0.190704
+                 purpose_A41       0.164757
+other_installment_plans_A143       0.138009
+                 purpose_A43       0.137798
+         savings_account_A65       0.127190
+            installment_rate       0.092269
+          other_debtors_A103       0.067517
+             residence_since       0.059636
+        checking_account_A13       0.042805
+                 purpose_A46       0.039287
+         savings_account_A64       0.027607
+               people_liable       0.015326
+
+  Saved: graphs/xgb_proxy_reduced_shap_importance.png
+
+Running group-wise SHAP analysis for: XGBoost Proxy-Reduced
+  Training on full dataset (1000 rows) for stable group estimates
+--------------------------------------------------------------------------------
+
+Top 10 features used for group-wise SHAP comparison:
+  1. checking_account_A14
+  2. duration
+  3. credit_amount
+  4. credit_history_A34
+  5. savings_account_A65
+  6. other_installment_plans_A143
+  7. purpose_A41
+  8. installment_rate
+  9. purpose_A43
+  10. other_debtors_A103
+
+Group-wise SHAP - gender  (n: {'female': 310, 'male': 690})
+group                         female    male
+feature                                     
+checking_account_A14          0.0791  0.1237
+credit_amount                 0.0142  0.0031
+credit_history_A34            0.0078  0.0389
+duration                      0.0827  0.0401
+installment_rate              0.0090 -0.0040
+other_debtors_A103           -0.0034 -0.0022
+other_installment_plans_A143  0.0146  0.0069
+purpose_A41                  -0.0115  0.0132
+purpose_A43                   0.0033  0.0086
+savings_account_A65          -0.0009  0.0199
+  Saved: results/xgb_proxy_reduced_groupwise_shap_gender.csv
+
+Group-wise SHAP - age_group  (n: {'30_plus': 629, 'under_30': 371})
+group                         30_plus  under_30
+feature                                        
+checking_account_A14           0.1707    0.0068
+credit_amount                  0.0046    0.0099
+credit_history_A34             0.0623   -0.0267
+duration                       0.0580    0.0453
+installment_rate              -0.0048    0.0083
+other_debtors_A103            -0.0039   -0.0003
+other_installment_plans_A143   0.0043    0.0178
+purpose_A41                    0.0121   -0.0056
+purpose_A43                    0.0044    0.0112
+savings_account_A65            0.0266   -0.0090
+  Saved: results/xgb_proxy_reduced_groupwise_shap_age_group.csv
+
+Group-wise SHAP - intersection_group  (n: {'female_30_plus': 139, 'female_under_30': 171, 'male_30_plus': 490, 'male_under_30': 200})
+group                         female_30_plus  ...  male_under_30
+feature                                       ...               
+checking_account_A14                  0.1218  ...        -0.0254
+credit_amount                        -0.0005  ...        -0.0039
+credit_history_A34                    0.0565  ...        -0.0223
+duration                              0.0988  ...         0.0246
+installment_rate                      0.0046  ...         0.0046
+other_debtors_A103                    0.0048  ...         0.0081
+other_installment_plans_A143          0.0073  ...         0.0155
+purpose_A41                          -0.0150  ...        -0.0031
+purpose_A43                           0.0032  ...         0.0178
+savings_account_A65                   0.0067  ...        -0.0105
+
+[10 rows x 4 columns]
+  Saved: results/xgb_proxy_reduced_groupwise_shap_intersection_group.csv
+
+  Saved combined: results/xgb_proxy_reduced_groupwise_shap_all.csv
+  Saved: graphs/xgb_proxy_reduced_groupwise_gender.png
+  Saved: graphs/xgb_proxy_reduced_groupwise_age_group.png
+  Saved: graphs/xgb_proxy_reduced_groupwise_intersection_group.png
+
+Running SHAP analysis for: Tuned XGBoost Proxy-Reduced
+--------------------------------------------------------------------------------
+
+Tuned XGBoost Proxy-Reduced - SHAP model check Results
+------------------------------------------------------------
+Accuracy: 0.74
+Precision: 0.789
+Recall: 0.857
+F1-score: 0.822
+Error rate: 0.26
+
+Top 15 SHAP features for Tuned XGBoost Proxy-Reduced:
+                     feature  mean_abs_shap
+        checking_account_A14       0.716137
+               credit_amount       0.406864
+                    duration       0.351349
+          credit_history_A34       0.250802
+                 purpose_A41       0.231539
+                 purpose_A43       0.220077
+         savings_account_A65       0.205459
+other_installment_plans_A143       0.186739
+             residence_since       0.156179
+            installment_rate       0.151900
+          other_debtors_A103       0.097360
+        checking_account_A13       0.081989
+                 purpose_A46       0.064337
+         savings_account_A64       0.061188
+        checking_account_A12       0.059115
+
+  Saved: graphs/tuned_xgb_proxy_reduced_shap_importance.png
+
+Running SHAP analysis for: Tuned LightGBM Proxy-Reduced
+--------------------------------------------------------------------------------
+
+Tuned LightGBM Proxy-Reduced - SHAP model check Results
+------------------------------------------------------------
+Accuracy: 0.74
+Precision: 0.793
+Recall: 0.85
+F1-score: 0.821
+Error rate: 0.26
+
+Top 15 SHAP features for Tuned LightGBM Proxy-Reduced:
+                     feature  mean_abs_shap
+        checking_account_A14       0.817006
+               credit_amount       0.441260
+                    duration       0.339637
+          credit_history_A34       0.315403
+                 purpose_A41       0.292892
+                 purpose_A43       0.236252
+         savings_account_A65       0.232154
+other_installment_plans_A143       0.195978
+             residence_since       0.145065
+            installment_rate       0.144807
+          other_debtors_A103       0.117880
+        checking_account_A13       0.094313
+         savings_account_A64       0.080746
+                 purpose_A46       0.075130
+        checking_account_A12       0.057004
+
+  Saved: graphs/tuned_lgbm_proxy_reduced_shap_importance.png
+  Saved: graphs/shap_feature_comparison.png
+
+
+SHAP FEATURE COMPARISON: TOP 15
+================================================================================
+
+XGBoost Baseline:
+                     feature  mean_abs_shap
+        checking_account_A14       0.601401
+                    duration       0.263240
+               credit_amount       0.230090
+                         age       0.181488
+                 purpose_A41       0.162070
+          credit_history_A34       0.160037
+other_installment_plans_A143       0.129373
+                 purpose_A43       0.124689
+         savings_account_A65       0.109819
+            installment_rate       0.093210
+               property_A124       0.067851
+     personal_status_sex_A92       0.059747
+             residence_since       0.057001
+          other_debtors_A103       0.055882
+        employment_since_A74       0.053396
+
+XGBoost Without Sensitive Attributes:
+                     feature  mean_abs_shap
+        checking_account_A14       0.599249
+               credit_amount       0.272614
+                    duration       0.226290
+          credit_history_A34       0.179919
+                 purpose_A41       0.173201
+other_installment_plans_A143       0.146456
+         savings_account_A65       0.119170
+                 purpose_A43       0.113322
+            installment_rate       0.104077
+                housing_A152       0.082354
+        employment_since_A72       0.072208
+          other_debtors_A103       0.067093
+             residence_since       0.065272
+               property_A124       0.055880
+              telephone_A192       0.042526
+
+XGBoost Proxy-Reduced:
+                     feature  mean_abs_shap
+        checking_account_A14       0.614556
+               credit_amount       0.257549
+                    duration       0.248668
+          credit_history_A34       0.190704
+                 purpose_A41       0.164757
+other_installment_plans_A143       0.138009
+                 purpose_A43       0.137798
+         savings_account_A65       0.127190
+            installment_rate       0.092269
+          other_debtors_A103       0.067517
+             residence_since       0.059636
+        checking_account_A13       0.042805
+                 purpose_A46       0.039287
+         savings_account_A64       0.027607
+               people_liable       0.015326
+
+Tuned XGBoost Proxy-Reduced:
+                     feature  mean_abs_shap
+        checking_account_A14       0.716137
+               credit_amount       0.406864
+                    duration       0.351349
+          credit_history_A34       0.250802
+                 purpose_A41       0.231539
+                 purpose_A43       0.220077
+         savings_account_A65       0.205459
+other_installment_plans_A143       0.186739
+             residence_since       0.156179
+            installment_rate       0.151900
+          other_debtors_A103       0.097360
+        checking_account_A13       0.081989
+                 purpose_A46       0.064337
+         savings_account_A64       0.061188
+        checking_account_A12       0.059115
+
+Tuned LightGBM Proxy-Reduced:
+                     feature  mean_abs_shap
+        checking_account_A14       0.817006
+               credit_amount       0.441260
+                    duration       0.339637
+          credit_history_A34       0.315403
+                 purpose_A41       0.292892
+                 purpose_A43       0.236252
+         savings_account_A65       0.232154
+other_installment_plans_A143       0.195978
+             residence_since       0.145065
+            installment_rate       0.144807
+          other_debtors_A103       0.117880
+        checking_account_A13       0.094313
+         savings_account_A64       0.080746
+                 purpose_A46       0.075130
+        checking_account_A12       0.057004
