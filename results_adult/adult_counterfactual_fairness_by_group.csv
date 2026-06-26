@@ -1,0 +1,9 @@
+dataset,counterfactual,group_attribute,group_value,n_samples,flip_rate,mean_abs_probability_change,mean_signed_probability_change
+Adult Income,sex swapped male/female,gender,female,3700,0.008378378378378378,0.020718668,0.020086361
+Adult Income,sex swapped male/female,gender,male,7606,0.041940573231659214,0.037132792,-0.036989357
+Adult Income,sex swapped male/female,age_group,30_plus,8031,0.04258498319013822,0.04205618,-0.024239382
+Adult Income,sex swapped male/female,age_group,under_30,3275,0.0024427480916030535,0.006515391,-0.0037725405
+Adult Income,sex swapped male/female,intersection_group,female_30_plus,2355,0.012738853503184714,0.030520378,0.02979794
+Adult Income,sex swapped male/female,intersection_group,female_under_30,1345,0.0007434944237918215,0.003556575,0.00308207
+Adult Income,sex swapped male/female,intersection_group,male_30_plus,5676,0.05496828752642706,0.04684244,-0.04665972
+Adult Income,sex swapped male/female,intersection_group,male_under_30,1930,0.003626943005181347,0.0085773645,-0.008549458
