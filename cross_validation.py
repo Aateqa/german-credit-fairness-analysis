@@ -25,13 +25,14 @@ from fairlearn.reductions import ExponentiatedGradient, DemographicParity
 from fairlearn.postprocessing import ThresholdOptimizer
 
 from config import N_SPLITS, RANDOM_STATE
-from models import get_models, make_xgb, make_xgb_tuned_proxy, make_lgbm_tuned
+from models import get_models, make_xgb, make_xgb_tuned_proxy, make_lgbm_tuned, make_catboost_tuned
 from metrics import (
     empty_metric_store,
     append_metric_dict,
     print_model_results,
     print_confusion_by_group,
     print_report_tables,
+    DEFAULT_PROTECTED_ATTRS,
 )
 
 def find_best_threshold(y_true, y_prob):
@@ -55,7 +56,8 @@ def find_best_threshold(y_true, y_prob):
     return best_threshold
 
 def run_single_split_detail(X_original_encoded, X_no_sensitive_encoded,
-                             X_proxy_reduced_encoded, y, fairness_data):
+                             X_proxy_reduced_encoded, y, fairness_data,
+                             protected_attrs=None, rf_class_weight=None):
     """
     Evaluates all models on a single 80/20 stratified split and prints
     full confusion matrices broken down by protected attribute.
@@ -82,7 +84,7 @@ def run_single_split_detail(X_original_encoded, X_no_sensitive_encoded,
         X_train_scaled = scaler.fit_transform(X_train)
         X_test_scaled = scaler.transform(X_test)
 
-        for name, model in get_models().items():
+        for name, model in get_models(rf_class_weight=rf_class_weight).items():
             if name == "Logistic Regression":
                 model.fit(X_train_scaled, y_train)
                 pred = model.predict(X_test_scaled)
@@ -94,20 +96,27 @@ def run_single_split_detail(X_original_encoded, X_no_sensitive_encoded,
             print_model_results(report_name, y_test, pred)
             print_confusion_by_group(report_name, y_test, pred, fair_test)
 
-def cross_validate_standard_models(X_data, y_data, fair_data, label):
+def cross_validate_standard_models(X_data, y_data, fair_data, label,
+                                    protected_attrs=None, rf_class_weight=None):
     """
     Runs stratified 5-fold cross-validation for all models in get_models()
     on the given feature matrix.
 
     Logistic Regression is fitted on StandardScaler-normalised features.
     All other models receive the raw encoded feature matrix.
+    protected_attrs controls which fairness metrics are computed and printed.
+    rf_class_weight is forwarded to the Random Forest — use {1:1, 0:2} for
+    German Credit to prevent majority-class degenerate predictions.
     """
+    if protected_attrs is None:
+        protected_attrs = DEFAULT_PROTECTED_ATTRS
+
     print(f"\n\n5-FOLD CROSS-VALIDATION: {label}")
     print("=" * 80)
 
     skf = StratifiedKFold(n_splits=N_SPLITS, shuffle=True, random_state=RANDOM_STATE)
-    model_names = list(get_models().keys())
-    results = empty_metric_store(model_names)
+    model_names = list(get_models(rf_class_weight=rf_class_weight).keys())
+    results = empty_metric_store(model_names, protected_attrs=protected_attrs)
 
     for fold, (train_idx, test_idx) in enumerate(skf.split(X_data, y_data), start=1):
         print(f"Running fold {fold}/{N_SPLITS} for {label}...")
@@ -122,38 +131,37 @@ def cross_validate_standard_models(X_data, y_data, fair_data, label):
         X_train_scaled_cv = scaler_cv.fit_transform(X_train_cv)
         X_test_scaled_cv = scaler_cv.transform(X_test_cv)
 
-        for model_name, model in get_models().items():
+        for model_name, model in get_models(rf_class_weight=rf_class_weight).items():
             if model_name == "Logistic Regression":
                 model.fit(X_train_scaled_cv, y_train_cv)
                 y_pred_cv = model.predict(X_test_scaled_cv)
-
+                y_prob_cv = model.predict_proba(X_test_scaled_cv)[:, 1]
             else:
                 model.fit(X_train_cv, y_train_cv)
+                y_pred_cv = model.predict(X_test_cv)
+                y_prob_cv = model.predict_proba(X_test_cv)[:, 1]
 
-                if label == "Without Sensitive Attributes + Proxy-Reduced Features" and model_name in ["XGBoost", "LightGBM"]:
-                    y_prob_train = model.predict_proba(X_train_cv)[:, 1]
-                    best_threshold = find_best_threshold(y_train_cv, y_prob_train)
+            append_metric_dict(
+                results, model_name, y_test_cv, y_pred_cv, fair_test_cv,
+                y_prob=y_prob_cv, protected_attrs=protected_attrs,
+            )
 
-                    y_prob_test = model.predict_proba(X_test_cv)[:, 1]
-                    y_pred_cv = (y_prob_test >= best_threshold).astype(int)
-                else:
-                    y_pred_cv = model.predict(X_test_cv)
-
-            append_metric_dict(results, model_name, y_test_cv, y_pred_cv, fair_test_cv)
-
-    print_report_tables(results, f"CV REPORT TABLES: {label}")
+    print_report_tables(results, f"CV REPORT TABLES: {label}", protected_attrs=protected_attrs)
     return results
 
-def cross_validate_tuned_xgb_proxy(X_data, y_data, fair_data):
+def cross_validate_tuned_xgb_proxy(X_data, y_data, fair_data, protected_attrs=None):
     """
     Evaluates the tuned XGBoost configuration on the proxy-reduced feature set
     using stratified 5-fold cross-validation.
     """
+    if protected_attrs is None:
+        protected_attrs = DEFAULT_PROTECTED_ATTRS
+
     print("\n\n5-FOLD CROSS-VALIDATION: TUNED XGBOOST PROXY-REDUCED")
     print("=" * 80)
 
     model_names = ["Tuned XGBoost proxy-reduced"]
-    results = empty_metric_store(model_names)
+    results = empty_metric_store(model_names, protected_attrs=protected_attrs)
     skf = StratifiedKFold(n_splits=N_SPLITS, shuffle=True, random_state=RANDOM_STATE)
 
     for fold, (train_idx, test_idx) in enumerate(skf.split(X_data, y_data), start=1):
@@ -167,28 +175,30 @@ def cross_validate_tuned_xgb_proxy(X_data, y_data, fair_data):
 
         model = make_xgb_tuned_proxy()
         model.fit(X_train_cv, y_train_cv)
-        
-        y_prob_train = model.predict_proba(X_train_cv)[:, 1]
-        best_threshold = find_best_threshold(y_train_cv, y_prob_train)
-        
-        y_prob_test = model.predict_proba(X_test_cv)[:, 1]
-        y_pred_cv = (y_prob_test >= best_threshold).astype(int)
-        
-        append_metric_dict(results, "Tuned XGBoost proxy-reduced", y_test_cv, y_pred_cv, fair_test_cv)
+        y_prob_cv = model.predict_proba(X_test_cv)[:, 1]
+        y_pred_cv = model.predict(X_test_cv)
 
-    print_report_tables(results, "CV REPORT TABLES: TUNED XGBOOST PROXY-REDUCED")
+        append_metric_dict(
+            results, "Tuned XGBoost proxy-reduced", y_test_cv, y_pred_cv, fair_test_cv,
+            y_prob=y_prob_cv, protected_attrs=protected_attrs,
+        )
+
+    print_report_tables(results, "CV REPORT TABLES: TUNED XGBOOST PROXY-REDUCED", protected_attrs=protected_attrs)
     return results
 
-def cross_validate_tuned_lgbm_proxy(X_data, y_data, fair_data):
+def cross_validate_tuned_lgbm_proxy(X_data, y_data, fair_data, protected_attrs=None):
     """
     Evaluates the tuned LightGBM configuration on the proxy-reduced feature set
     using stratified 5-fold cross-validation.
     """
+    if protected_attrs is None:
+        protected_attrs = DEFAULT_PROTECTED_ATTRS
+
     print("\n\n5-FOLD CROSS-VALIDATION: TUNED LIGHTGBM PROXY-REDUCED")
     print("=" * 80)
 
     model_names = ["Tuned LightGBM proxy-reduced"]
-    results = empty_metric_store(model_names)
+    results = empty_metric_store(model_names, protected_attrs=protected_attrs)
     skf = StratifiedKFold(n_splits=N_SPLITS, shuffle=True, random_state=RANDOM_STATE)
 
     for fold, (train_idx, test_idx) in enumerate(skf.split(X_data, y_data), start=1):
@@ -202,19 +212,18 @@ def cross_validate_tuned_lgbm_proxy(X_data, y_data, fair_data):
 
         model = make_lgbm_tuned()
         model.fit(X_train_cv, y_train_cv)
-        
-        y_prob_train = model.predict_proba(X_train_cv)[:, 1]
-        best_threshold = find_best_threshold(y_train_cv, y_prob_train)
-        
-        y_prob_test = model.predict_proba(X_test_cv)[:, 1]
-        y_pred_cv = (y_prob_test >= best_threshold).astype(int)
-        
-        append_metric_dict(results, "Tuned LightGBM proxy-reduced", y_test_cv, y_pred_cv, fair_test_cv)
+        y_prob_cv = model.predict_proba(X_test_cv)[:, 1]
+        y_pred_cv = model.predict(X_test_cv)
 
-    print_report_tables(results, "CV REPORT TABLES: TUNED LIGHTGBM PROXY-REDUCED")
+        append_metric_dict(
+            results, "Tuned LightGBM proxy-reduced", y_test_cv, y_pred_cv, fair_test_cv,
+            y_prob=y_prob_cv, protected_attrs=protected_attrs,
+        )
+
+    print_report_tables(results, "CV REPORT TABLES: TUNED LIGHTGBM PROXY-REDUCED", protected_attrs=protected_attrs)
     return results
 
-def cross_validate_fairlearn_lr(X_data, y_data, fair_data):
+def cross_validate_fairlearn_lr(X_data, y_data, fair_data, protected_attrs=None):
     """
     In-processing mitigation using Fairlearn's ExponentiatedGradient with a
     DemographicParity constraint applied to Logistic Regression.
@@ -223,6 +232,9 @@ def cross_validate_fairlearn_lr(X_data, y_data, fair_data):
     attribute: gender, age_group, and intersection_group.
     Features are standardised before fitting because the base estimator is LR.
     """
+    if protected_attrs is None:
+        protected_attrs = DEFAULT_PROTECTED_ATTRS
+
     print("\n\n5-FOLD CROSS-VALIDATION: IN-PROCESSING MITIGATION")
     print("=" * 80)
 
@@ -231,7 +243,7 @@ def cross_validate_fairlearn_lr(X_data, y_data, fair_data):
         "Fairlearn LR - Age Demographic Parity",
         "Fairlearn LR - Intersection Demographic Parity",
     ]
-    results = empty_metric_store(model_names)
+    results = empty_metric_store(model_names, protected_attrs=protected_attrs)
     skf = StratifiedKFold(n_splits=N_SPLITS, shuffle=True, random_state=RANDOM_STATE)
 
     configs = [
@@ -265,12 +277,16 @@ def cross_validate_fairlearn_lr(X_data, y_data, fair_data):
                 sensitive_features=fair_train_cv[sensitive_col],
             )
             y_pred_cv = fair_model.predict(X_test_scaled_cv)
-            append_metric_dict(results, model_name, y_test_cv, y_pred_cv, fair_test_cv)
+            # ExponentiatedGradient does not expose predict_proba; AUC is recorded as NaN
+            append_metric_dict(
+                results, model_name, y_test_cv, y_pred_cv, fair_test_cv,
+                y_prob=None, protected_attrs=protected_attrs,
+            )
 
-    print_report_tables(results, "CV REPORT TABLES: IN-PROCESSING MITIGATION")
+    print_report_tables(results, "CV REPORT TABLES: IN-PROCESSING MITIGATION", protected_attrs=protected_attrs)
     return results
 
-def cross_validate_threshold_optimizer(X_data, y_data, fair_data):
+def cross_validate_threshold_optimizer(X_data, y_data, fair_data, protected_attrs=None):
     """
     Post-processing mitigation using Fairlearn's ThresholdOptimizer.
 
@@ -281,6 +297,9 @@ def cross_validate_threshold_optimizer(X_data, y_data, fair_data):
     between pandas 2.x categorical columns and fairlearn's internal float32
     interpolated thresholder.
     """
+    if protected_attrs is None:
+        protected_attrs = DEFAULT_PROTECTED_ATTRS
+
     print("\n\n5-FOLD CROSS-VALIDATION: POST-PROCESSING MITIGATION")
     print("=" * 80)
 
@@ -290,7 +309,7 @@ def cross_validate_threshold_optimizer(X_data, y_data, fair_data):
         "XGBoost no-sensitive + ThresholdOptimizer Intersection DP",
         "XGBoost no-sensitive + ThresholdOptimizer Intersection EO",
     ]
-    results = empty_metric_store(model_names)
+    results = empty_metric_store(model_names, protected_attrs=protected_attrs)
     skf = StratifiedKFold(n_splits=N_SPLITS, shuffle=True, random_state=RANDOM_STATE)
 
     configs = [
@@ -327,7 +346,50 @@ def cross_validate_threshold_optimizer(X_data, y_data, fair_data):
                 X_test_cv,
                 sensitive_features=fair_test_cv[sensitive_col].to_numpy(),
             )
-            append_metric_dict(results, model_name, y_test_cv, y_pred_cv, fair_test_cv)
+            # ThresholdOptimizer does not expose predict_proba; AUC is recorded as NaN
+            append_metric_dict(
+                results, model_name, y_test_cv, y_pred_cv, fair_test_cv,
+                y_prob=None, protected_attrs=protected_attrs,
+            )
 
-    print_report_tables(results, "CV REPORT TABLES: POST-PROCESSING MITIGATION")
+    print_report_tables(results, "CV REPORT TABLES: POST-PROCESSING MITIGATION", protected_attrs=protected_attrs)
+    return results
+
+def cross_validate_tuned_catboost_proxy(X_data, y_data, fair_data, protected_attrs=None):
+    """
+    Evaluates the tuned CatBoost configuration on the proxy-reduced feature set
+    using stratified 5-fold cross-validation.
+    Uses standard 0.5 decision threshold — no threshold search — so improvements
+    come solely from better hyperparameters, not threshold fitting to training data.
+    """
+    if protected_attrs is None:
+        protected_attrs = DEFAULT_PROTECTED_ATTRS
+
+    print("\n\n5-FOLD CROSS-VALIDATION: TUNED CATBOOST PROXY-REDUCED")
+    print("=" * 80)
+
+    model_names = ["Tuned CatBoost proxy-reduced"]
+    results = empty_metric_store(model_names, protected_attrs=protected_attrs)
+    skf = StratifiedKFold(n_splits=N_SPLITS, shuffle=True, random_state=RANDOM_STATE)
+
+    for fold, (train_idx, test_idx) in enumerate(skf.split(X_data, y_data), start=1):
+        print(f"Running fold {fold}/{N_SPLITS} for Tuned CatBoost proxy-reduced...")
+
+        X_train_cv = X_data.iloc[train_idx]
+        X_test_cv = X_data.iloc[test_idx]
+        y_train_cv = y_data.iloc[train_idx]
+        y_test_cv = y_data.iloc[test_idx]
+        fair_test_cv = fair_data.iloc[test_idx]
+
+        model = make_catboost_tuned()
+        model.fit(X_train_cv, y_train_cv)
+        y_prob_cv = model.predict_proba(X_test_cv)[:, 1]
+        y_pred_cv = model.predict(X_test_cv)
+
+        append_metric_dict(
+            results, "Tuned CatBoost proxy-reduced", y_test_cv, y_pred_cv, fair_test_cv,
+            y_prob=y_prob_cv, protected_attrs=protected_attrs,
+        )
+
+    print_report_tables(results, "CV REPORT TABLES: TUNED CATBOOST PROXY-REDUCED", protected_attrs=protected_attrs)
     return results

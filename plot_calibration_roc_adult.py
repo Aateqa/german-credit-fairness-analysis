@@ -55,10 +55,13 @@ def load_adult_no_sensitive():
     df["gender"] = df["sex"].str.strip().str.lower()
     df["age_group"] = df["age"].apply(lambda x: "under_30" if x < 30 else "30_plus")
     df["intersection_group"] = df["gender"] + "_" + df["age_group"]
+    df["race_group"] = (
+        df["race"].str.strip().str.lower().str.replace("-", "_").str.replace(" ", "_")
+    )
 
     y = df["income_binary"]
 
-    sensitive_df = df[["gender", "age_group", "intersection_group"]].copy()
+    sensitive_df = df[["gender", "age_group", "intersection_group", "race_group"]].copy()
 
     drop_cols = [
         "income",
@@ -66,6 +69,7 @@ def load_adult_no_sensitive():
         "gender",
         "age_group",
         "intersection_group",
+        "race_group",
         "age",
         "sex",
     ] + DROP_ALWAYS
@@ -108,7 +112,7 @@ def plot_calibration_by_group(y_true, y_prob, group_values, group_name, output_p
         prob_true, prob_pred = calibration_curve(
             y_true[mask],
             y_prob[mask],
-            n_bins=10,
+            n_bins=8,
             strategy="quantile",
         )
 
@@ -221,6 +225,7 @@ def main():
         "gender": "Gender",
         "age_group": "Age Group",
         "intersection_group": "Intersection Group",
+        "race_group": "Race Group",
     }
 
     for col, label in group_columns.items():

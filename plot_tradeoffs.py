@@ -69,45 +69,24 @@ def shorten_model_name(name):
 
 def read_results_csv(results_file):
     """
-    Reads both result CSV formats used in this project.
-
-    German format:
-        model, accuracy_mean, f1_mean, gender_dp_diff_mean, ...
-
-    Adult/report format:
-        Model, Accuracy, F1-score, Gender DP Diff, ...
+    Reads the standard results CSV produced by save_results_to_csv in metrics.py.
+    Columns are normalised to lowercase before parsing to guard against case drift.
     """
     df = pd.read_csv(results_file)
-    df.columns = df.columns.str.strip()
+    df.columns = df.columns.str.strip().str.lower()
 
-    # Format 1: German-style metric CSV.
-    if "model" in df.columns:
-        converted = pd.DataFrame()
-        converted["Model"] = df["model"]
-        converted["Accuracy_value"] = df["accuracy_mean"]
-        converted["F1_value"] = df["f1_mean"]
-        converted["Gender_DP_value"] = df["gender_dp_diff_mean"]
-        return converted
+    if "model" not in df.columns:
+        raise ValueError(
+            f"Could not find 'model' column in {results_file}. "
+            f"Columns found: {list(df.columns)}"
+        )
 
-    # Format 2: Adult-style report CSV.
-    if "Model" in df.columns:
-        required_cols = ["Model", "Accuracy", "F1-score", "Gender DP Diff"]
-
-        for col in required_cols:
-            if col not in df.columns:
-                raise ValueError(f"{results_file} is missing column: {col}")
-
-        converted = pd.DataFrame()
-        converted["Model"] = df["Model"]
-        converted["Accuracy_value"] = df["Accuracy"].apply(clean_metric)
-        converted["F1_value"] = df["F1-score"].apply(clean_metric)
-        converted["Gender_DP_value"] = df["Gender DP Diff"].apply(clean_metric)
-        return converted
-
-    raise ValueError(
-        f"Could not understand CSV format for {results_file}. "
-        f"Columns found: {list(df.columns)}"
-    )
+    converted = pd.DataFrame()
+    converted["Model"] = df["model"]
+    converted["Accuracy_value"] = df["accuracy_mean"].apply(clean_metric)
+    converted["F1_value"] = df["f1_mean"].apply(clean_metric)
+    converted["Gender_DP_value"] = df["gender_dp_diff_mean"].apply(clean_metric)
+    return converted
 
 
 def make_tradeoff_plot(dataset):

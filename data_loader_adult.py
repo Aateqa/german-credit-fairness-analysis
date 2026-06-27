@@ -111,7 +111,7 @@ def load_adult_data():
     X_no_sensitive_encoded  : sex and age removed before encoding
     X_proxy_reduced_encoded : sensitive and proxy columns removed before encoding
     y                       : binary income target (1 = >50K, 0 = <=50K)
-    fairness_data           : DataFrame with sex, age_group, intersection_group
+    fairness_data           : DataFrame with gender, age_group, intersection_group, race_group
     """
     df = _load_raw()
 
@@ -126,6 +126,10 @@ def load_adult_data():
     df["gender"] = df["sex"].str.strip().str.lower()
     df["age_group"] = df["age"].apply(lambda x: "under_30" if x < 30 else "30_plus")
     df["intersection_group"] = df["gender"] + "_" + df["age_group"]
+    # Normalise race to lowercase_underscore format for consistent key naming
+    df["race_group"] = (
+        df["race"].str.strip().str.lower().str.replace("-", "_").str.replace(" ", "_")
+    )
 
     print("\nADULT INCOME DATASET SUMMARY")
     print("=" * 80)
@@ -138,8 +142,10 @@ def load_adult_data():
     print(df["age_group"].value_counts())
     print("\nIntersection group counts:")
     print(df["intersection_group"].value_counts())
+    print("\nRace group counts:")
+    print(df["race_group"].value_counts())
 
-    fairness_data = df[["gender", "age_group", "intersection_group"]].copy()
+    fairness_data = df[["gender", "age_group", "intersection_group", "race_group"]].copy()
     y = df["income_binary"]
 
     metadata_drop = [
@@ -148,6 +154,7 @@ def load_adult_data():
         "gender",
         "age_group",
         "intersection_group",
+        "race_group",
     ] + DROP_ALWAYS
 
     # Feature set 1: original retained features.

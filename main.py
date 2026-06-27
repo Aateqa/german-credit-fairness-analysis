@@ -11,6 +11,9 @@ Execution order:
   7. Post-processing mitigation (Fairlearn ThresholdOptimizer)
   8. Combined summary tables and CSV export
   9. SHAP explainability analysis (controlled by RUN_SHAP in config.py)
+ 10. Counterfactual fairness analysis (controlled by RUN_COUNTERFACTUAL in config.py)
+ 11. Calibration and ROC curve analysis (controlled by RUN_CALIBRATION in config.py)
+ 12. Accuracy vs fairness tradeoff scatter plot
 """
 
 import warnings
@@ -18,19 +21,34 @@ warnings.filterwarnings("ignore")
 
 import os
 
-from config import RUN_TUNING, RUN_SHAP, RUN_SINGLE_SPLIT_DETAIL
+from config import RUN_TUNING, RUN_SHAP, RUN_SINGLE_SPLIT_DETAIL, RUN_COUNTERFACTUAL, RUN_CALIBRATION
 from data_loader import load_data
 from models import run_optional_xgb_tuning
-from metrics import print_report_tables, save_results_to_csv
+from metrics import print_report_tables, save_results_to_csv, print_fairness_conflict_analysis
+
+GERMAN_PROTECTED_ATTRS = [
+    ("gender", "gender"),
+    ("age_group", "age"),
+    ("intersection_group", "intersection"),
+]
+
+# Mild upweighting of minority class (bad credit, class 0) to prevent Random Forest
+# from defaulting to majority-class predictions on this 70/30 imbalanced dataset.
+# {1: 1, 0: 2} roughly doubles the penalty for misclassifying bad-credit applicants.
+GERMAN_RF_CLASS_WEIGHT = {1: 1, 0: 2}
 from cross_validation import (
     run_single_split_detail,
     cross_validate_standard_models,
     cross_validate_tuned_xgb_proxy,
     cross_validate_tuned_lgbm_proxy,
+    cross_validate_tuned_catboost_proxy,
     cross_validate_fairlearn_lr,
     cross_validate_threshold_optimizer,
 )
 from shap_analysis import run_xgb_shap_analysis, run_lgbm_shap_analysis, run_groupwise_shap_analysis
+import counterfactual_fairness_german
+import plot_calibration_roc_german
+import plot_tradeoffs
 
 def main():
     os.makedirs("graphs", exist_ok=True)
@@ -60,14 +78,17 @@ def main():
 
     # Baseline evaluation across all three feature sets
     cv_results_original = cross_validate_standard_models(
-        X_original_encoded, y, fairness_data, "Original Features"
+        X_original_encoded, y, fairness_data, "Original Features",
+        protected_attrs=GERMAN_PROTECTED_ATTRS, rf_class_weight=GERMAN_RF_CLASS_WEIGHT,
     )
     cv_results_no_sensitive = cross_validate_standard_models(
-        X_no_sensitive_encoded, y, fairness_data, "Without Sensitive Attributes"
+        X_no_sensitive_encoded, y, fairness_data, "Without Sensitive Attributes",
+        protected_attrs=GERMAN_PROTECTED_ATTRS, rf_class_weight=GERMAN_RF_CLASS_WEIGHT,
     )
     cv_results_proxy_reduced = cross_validate_standard_models(
         X_proxy_reduced_encoded, y, fairness_data,
-        "Without Sensitive Attributes + Proxy-Reduced Features"
+        "Without Sensitive Attributes + Proxy-Reduced Features",
+        protected_attrs=GERMAN_PROTECTED_ATTRS, rf_class_weight=GERMAN_RF_CLASS_WEIGHT,
     )
 
     # Combine baseline results for a single comparison table
@@ -82,24 +103,33 @@ def main():
     print_report_tables(
         combined_standard_cv_results,
         "FINAL MAIN CROSS-VALIDATED TABLES: BASELINE VS NO-SENSITIVE VS PROXY-REDUCED MODELS",
+        protected_attrs=GERMAN_PROTECTED_ATTRS,
     )
 
     # Tuned models on proxy-reduced features
     cv_results_tuned_xgb_proxy = cross_validate_tuned_xgb_proxy(
-        X_proxy_reduced_encoded, y, fairness_data
+        X_proxy_reduced_encoded, y, fairness_data,
+        protected_attrs=GERMAN_PROTECTED_ATTRS,
     )
     cv_results_tuned_lgbm_proxy = cross_validate_tuned_lgbm_proxy(
-        X_proxy_reduced_encoded, y, fairness_data
+        X_proxy_reduced_encoded, y, fairness_data,
+        protected_attrs=GERMAN_PROTECTED_ATTRS,
+    )
+    cv_results_tuned_catboost_proxy = cross_validate_tuned_catboost_proxy(
+        X_proxy_reduced_encoded, y, fairness_data,
+        protected_attrs=GERMAN_PROTECTED_ATTRS,
     )
 
     # In-processing fairness mitigation
     cv_results_inprocessing = cross_validate_fairlearn_lr(
-        X_original_encoded, y, fairness_data
+        X_original_encoded, y, fairness_data,
+        protected_attrs=GERMAN_PROTECTED_ATTRS,
     )
 
     # Post-processing fairness mitigation
     cv_results_postprocessing = cross_validate_threshold_optimizer(
-        X_no_sensitive_encoded, y, fairness_data
+        X_no_sensitive_encoded, y, fairness_data,
+        protected_attrs=GERMAN_PROTECTED_ATTRS,
     )
 
     # Final combined table covering all model configurations
@@ -107,13 +137,17 @@ def main():
     final_results.update(combined_standard_cv_results)
     final_results.update(cv_results_tuned_xgb_proxy)
     final_results.update(cv_results_tuned_lgbm_proxy)
+    final_results.update(cv_results_tuned_catboost_proxy)
     final_results.update(cv_results_inprocessing)
     final_results.update(cv_results_postprocessing)
 
     print_report_tables(
         final_results,
         "FINAL FULL CROSS-VALIDATED RESULTS: ALL MODELS AND MITIGATION STRATEGIES",
+        protected_attrs=GERMAN_PROTECTED_ATTRS,
     )
+
+    print_fairness_conflict_analysis(final_results, protected_attrs=GERMAN_PROTECTED_ATTRS)
 
     save_results_to_csv(final_results, "results/final_cv_results_all_models.csv")
 
@@ -166,6 +200,7 @@ def main():
             output_prefix="graphs/xgb_proxy_reduced",
             tuned=False,
             top_n=10,
+            protected_attrs=GERMAN_PROTECTED_ATTRS,
         )
 
         tuned_xgb_proxy_shap = run_xgb_shap_analysis(
@@ -205,6 +240,25 @@ def main():
         print(tuned_xgb_proxy_shap.head(15).to_string(index=False))
         print("\nTuned LightGBM Proxy-Reduced:")
         print(lgbm_proxy_shap.head(15).to_string(index=False))
+
+    if RUN_COUNTERFACTUAL:
+        print("\n\nCOUNTERFACTUAL FAIRNESS ANALYSIS")
+        print("=" * 80)
+        counterfactual_fairness_german.main()
+
+    if RUN_CALIBRATION:
+        print("\n\nCALIBRATION AND ROC CURVE ANALYSIS")
+        print("=" * 80)
+        plot_calibration_roc_german.main()
+
+    print("\n\nACCURACY VS FAIRNESS TRADEOFF PLOT")
+    print("=" * 80)
+    plot_tradeoffs.make_tradeoff_plot({
+        "name": "German Credit",
+        "results_file": "results/final_cv_results_all_models.csv",
+        "output_dir": "graphs",
+        "output_file": "german_accuracy_vs_gender_dp_scatter.png",
+    })
 
 if __name__ == "__main__":
     main()

@@ -24,7 +24,7 @@ from sklearn.model_selection import train_test_split
 
 from config import RANDOM_STATE
 from models import make_xgb, make_xgb_tuned_proxy, make_lgbm_tuned
-from metrics import print_model_results
+from metrics import print_model_results, DEFAULT_PROTECTED_ATTRS
 
 
 GRAPH_DIR = "graphs"
@@ -205,6 +205,7 @@ def run_groupwise_shap_analysis(
     output_prefix,
     tuned=False,
     top_n=10,
+    protected_attrs=None,
 ):
     """
     Trains on the full dataset and computes SHAP values across all 1000 rows
@@ -218,6 +219,9 @@ def run_groupwise_shap_analysis(
     when intersectional subgroups (e.g. female_under_30, n=171) are further split
     by an 80/20 train-test partition.
     """
+    if protected_attrs is None:
+        protected_attrs = DEFAULT_PROTECTED_ATTRS
+
     print(f"\nRunning group-wise SHAP analysis for: {model_name}")
     print(f"  Training on full dataset ({len(X_data)} rows) for stable group estimates")
     print("-" * 80)
@@ -244,7 +248,7 @@ def run_groupwise_shap_analysis(
 
     all_group_results = []
 
-    for protected_attr in ["gender", "age_group", "intersection_group"]:
+    for protected_attr, _ in protected_attrs:
         rows = []
         for group_value in sorted(fair_data[protected_attr].unique()):
             group_mask = fair_data[protected_attr] == group_value
@@ -278,7 +282,7 @@ def run_groupwise_shap_analysis(
     combined_group_results.to_csv(combined_csv, index=False)
     print(f"\n  Saved combined: {combined_csv}")
 
-    for protected_attr in ["gender", "age_group", "intersection_group"]:
+    for protected_attr, _ in protected_attrs:
         subset = combined_group_results[
             combined_group_results["protected_attribute"] == protected_attr
         ]

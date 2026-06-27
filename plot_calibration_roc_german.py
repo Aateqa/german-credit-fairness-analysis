@@ -134,7 +134,7 @@ def plot_calibration_by_group(y_true, y_prob, group_values, group_name, output_p
         prob_true, prob_pred = calibration_curve(
             y_true[mask],
             y_prob[mask],
-            n_bins=6,
+            n_bins=8,
             strategy="quantile",
         )
 

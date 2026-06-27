@@ -1,23 +1,29 @@
-# Bias Detection in Credit Risk Scoring
+# Bias Detection in Credit Scoring and Income Prediction
 
-A machine learning project that investigates algorithmic bias in the German Credit dataset. The pipeline evaluates six classification models across three feature sets, quantifies discrimination against protected groups using industry-standard fairness metrics, and applies pre-processing, in-processing, and post-processing mitigation strategies.
-
----
-
-## Research Question
-
-Do credit scoring models trained on the German Credit dataset produce systematically unfair outcomes for applicants defined by gender, age, or their intersection and can bias be reduced without unacceptable loss of predictive accuracy?
+A machine learning fairness project investigating algorithmic bias in the German Credit dataset and UCI Adult Income dataset. The pipeline evaluates nine classification models across three feature sets, quantifies discrimination against protected groups using six fairness metrics, applies mitigation strategies, and surfaces the fundamental tension between demographic parity and equalized odds — an empirical demonstration of Chouldechova's impossibility theorem.
 
 ---
 
-## Dataset
+## Research Questions
 
-**UCI Statlog (German Credit Data)**
+1. Do credit scoring models produce systematically unfair outcomes for applicants defined by gender, age, or their intersection?
+2. Does removing sensitive features eliminate bias, or does it persist through proxy discrimination?
+3. Can post-processing mitigation reduce bias without unacceptable accuracy loss?
+4. Is it possible to simultaneously satisfy demographic parity and equalized odds?
+
+---
+
+## Datasets
+
+**UCI Statlog (German Credit)**
 - 1000 applicants, 20 features, binary outcome (good / bad credit risk)
-- Protected attributes derived: `gender` (from `personal_status_sex`), `age_group` (under 30 / 30 plus), `intersection_group` (gender x age combined)
+- Protected attributes: `gender` (from `personal_status_sex`), `age_group` (under_30/30_plus), `intersection_group`
 - Class distribution: 700 approved (70%), 300 denied (30%)
 
-Source: [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data)
+**UCI Adult Income**
+- 45,222 records (after removing ~2,000 rows with missing values), binary outcome (income >50K or not)
+- Protected attributes: `gender`, `age_group`, `intersection_group`, `race_group` (5 groups)
+- Class distribution: 75/25 (<=50K / >50K)
 
 ---
 
@@ -25,17 +31,26 @@ Source: [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/14
 
 ```
 .
-├── german.data                   Raw dataset
-├── config.py                     Global constants and pipeline flags
-├── data_loader.py                Data loading, feature engineering, feature set construction
-├── models.py                     Model factory functions (XGBoost, LightGBM, Stacking, etc.)
-├── metrics.py                    Fairness and predictive metric computation and reporting
-├── cross_validation.py           All cross-validation routines
-├── shap_analysis.py              SHAP global and group-wise explainability
-├── main.py                       Pipeline orchestration
-├── loan_fairness.py              Alternate entry point
-├── graphs/                       Auto-generated PNG plots
-└── results/                      Auto-generated CSV result files
+├── german.data                     German Credit raw dataset
+├── adult.data / adult.test         Adult Income raw dataset (train + test splits)
+├── config.py                       Global constants and pipeline feature flags
+├── data_loader.py                  German Credit: loading, feature engineering, feature sets
+├── data_loader_adult.py            Adult Income: loading, feature engineering, feature sets
+├── models.py                       Model factory functions (all models)
+├── metrics.py                      Fairness and predictive metric computation and reporting
+├── cross_validation.py             All CV routines (standard, tuned, Fairlearn)
+├── shap_analysis.py                SHAP global and group-wise explainability
+├── counterfactual_fairness_german.py  Ceteris paribus gender counterfactual (10-seed)
+├── counterfactual_fairness_adult.py   Same for Adult Income
+├── plot_calibration_roc_german.py  Calibration and ROC curves by group (German)
+├── plot_calibration_roc_adult.py   Same for Adult Income
+├── plot_tradeoffs.py               Accuracy vs fairness tradeoff scatter plot
+├── main.py                         Pipeline entry point (German Credit)
+├── main_adult.py                   Pipeline entry point (Adult Income)
+├── graphs/                         Auto-generated PNG plots (German)
+├── graphs_adult/                   Auto-generated PNG plots (Adult)
+├── results/                        Auto-generated CSV results (German)
+└── results_adult/                  Auto-generated CSV results (Adult)
 ```
 
 ---
@@ -45,13 +60,16 @@ Source: [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/14
 | Model | Notes |
 |---|---|
 | Logistic Regression | Linear baseline with StandardScaler normalisation |
-| Decision Tree | Depth-limited to 4 to reduce overfitting |
-| Random Forest | Class-weight balanced to handle 70/30 imbalance |
+| Decision Tree | Depth-limited to 4 to prevent overfitting |
+| Random Forest | n_estimators=100, max_depth=5, no class weighting |
 | XGBoost | Gradient boosted trees with log-loss objective |
-| LightGBM | Leaf-wise boosting; generally stronger on small tabular data |
-| Stacking Ensemble | LR + RF + XGBoost + LightGBM base learners with LR meta-learner |
-| Tuned XGBoost | Parameters from RandomizedSearchCV on proxy-reduced features |
-| Tuned LightGBM | Extended depth and bagging on proxy-reduced features |
+| LightGBM | Leaf-wise boosting with regularisation |
+| CatBoost | Native gradient boosting via ordered target statistics |
+| Stacking Ensemble | LR + RF + XGBoost + LightGBM + CatBoost base learners with LR meta-learner |
+| Tuned XGBoost | Stronger regularisation (gamma, reg_alpha, reg_lambda) on proxy-reduced features |
+| Tuned LightGBM | Extended depth, lower learning rate, bagging on proxy-reduced features |
+| Fairlearn ExponentiatedGradient | In-processing LR constrained by DemographicParity |
+| Fairlearn ThresholdOptimizer | Post-processing XGBoost with group-specific thresholds |
 
 ---
 
@@ -61,44 +79,45 @@ Three feature configurations are evaluated to study the effect of removing sensi
 
 | Feature Set | Description |
 |---|---|
-| Original | All 20 features encoded |
-| No-sensitive | `age` and `personal_status_sex` removed |
-| Proxy-reduced | Sensitive features plus correlated proxies removed (`employment_since`, `housing`, `property`, `telephone`, `foreign_worker`) |
+| Original | All features encoded, sensitive attributes included |
+| No-sensitive | `age` and `sex` (or `personal_status_sex`) removed |
+| Proxy-reduced | Sensitive features plus correlated proxies removed |
+
+**German proxy columns removed:** `employment_since`, `housing`, `property`, `telephone`, `foreign_worker`
+
+**Adult proxy columns removed:** `relationship`, `marital_status`, `occupation`, `native_country`
 
 ---
 
 ## Fairness Metrics
 
-All metrics are computed per protected attribute (gender, age group, intersection) using 5-fold stratified cross-validation, reported as mean ± standard deviation.
+All metrics computed per protected attribute using 5-fold stratified cross-validation (mean ± std).
 
 | Metric | Description |
 |---|---|
-| Demographic Parity Difference | Approval rate gap between groups (0 = perfectly fair) |
+| Demographic Parity Difference | Approval rate gap between groups (0 = fair) |
 | Disparate Impact Ratio | Ratio of approval rates; below 0.8 triggers the 80% legal rule |
-| TPR Gap | True positive rate gap; measures equal opportunity for creditworthy applicants |
+| TPR Gap | True positive rate gap; measures equal opportunity for qualified applicants |
 | FPR Gap | False positive rate gap; measures false approval disparity |
 | FNR Gap | False negative rate gap; measures false rejection disparity |
 | Equalized Odds Difference | Combined TPR and FPR gap across groups |
 
 ---
 
-## Mitigation Strategies
-
-**Pre-processing** - removing sensitive and proxy attributes from the feature set before training.
-
-**In-processing** - Fairlearn `ExponentiatedGradient` applied to Logistic Regression with a `DemographicParity` constraint during training. Three configurations: constrained on gender, age group, and their intersection.
-
-**Post-processing** - Fairlearn `ThresholdOptimizer` applied to XGBoost predictions after training. Group-specific decision thresholds are calibrated to satisfy `DemographicParity` or `EqualizedOdds`. Four configurations tested.
-
----
-
 ## Key Findings
 
-- **Proxy discrimination persists after removing sensitive features.** When `age` and `personal_status_sex` are removed, `employment_since` SHAP importance increases by approximately 54%, indicating the model compensates through correlated proxy features.
-- **Proxy-reduced LightGBM achieves the best accuracy-fairness balance** at 76.1% accuracy with Gender Disparate Impact Ratio of 0.965, well above the 0.8 legal threshold.
-- **`checking_account_A14` (no checking account) is the single most influential feature** across all feature sets, with a mean absolute SHAP value over 0.6. Its effect on approval is substantially larger for the 30-plus age group than for under-30 applicants, which is the primary mechanism of age-based disparity.
-- **Post-processing ThresholdOptimizer (Intersection EO)** reduces Gender DP Difference to 0.019 and maintains Disparate Impact Ratio at 0.972, the strongest fairness result in the experiment.
-- **Accuracy ceiling for this dataset is approximately 76-78%** with standard methods. The published Bayes error rate for German Credit is estimated at 20-22%, meaning the best achievable accuracy without overfitting is around 78-80%.
+### German Credit
+
+- **Proxy discrimination persists after removing sensitive features.** When `personal_status_sex` is removed, `employment_since` SHAP importance rises by approximately 31%, indicating the model compensates through correlated proxy features rather than relying on the sex column directly.
+- **Counterfactual flip rate is only ~5.2%.** When sex is swapped in isolation (ceteris paribus), the model changes its decision for only 5.2% of applicants — confirming bias operates through proxies, not the direct sex feature.
+- **`checking_account_A14` (no checking account) is the most influential feature** across all feature sets (mean absolute SHAP > 0.6). Its effect on approval is substantially larger for the 30-plus age group than for under-30 applicants.
+- **Post-processing ThresholdOptimizer** achieves the best fairness result, but improving demographic parity worsens equalized odds — an empirical demonstration of Chouldechova's impossibility theorem.
+
+### Adult Income
+
+- **Gender bias is severe and persistent.** Male applicants are approved for income >50K at significantly higher rates across all feature sets. Baseline Gender DP Difference ≈ 0.187 for Logistic Regression.
+- **Race disparity persists even in the proxy-reduced feature set.** After removing `relationship`, `marital_status`, `occupation`, and `native_country`, Race DP Difference remains ≈ 0.11–0.14 across models, indicating residual racial encoding in the remaining features (`education_num`, `hours_per_week`, `capital_gain`).
+- **Fairness impossibility theorem surfaces directly:** Fairlearn LR with Gender Demographic Parity constraint reduces Gender DP Difference to ~0.045 but raises Equalized Odds Difference to ~0.15–0.30. Satisfying DP worsens EO when group base rates differ.
 
 ---
 
@@ -107,7 +126,7 @@ All metrics are computed per protected attribute (gender, age group, intersectio
 ```bash
 python3.11 -m venv venv
 source venv/bin/activate
-pip install pandas scikit-learn xgboost lightgbm fairlearn shap matplotlib
+pip install -r requirements.txt
 ```
 
 ---
@@ -115,16 +134,14 @@ pip install pandas scikit-learn xgboost lightgbm fairlearn shap matplotlib
 ## Running the Pipeline
 
 ```bash
-python main.py
+# German Credit
+python main.py 2>&1 | tee run_output.log
+
+# Adult Income
+python main_adult.py 2>&1 | tee run_output_adult.log
 ```
 
-Or equivalently:
-
-```bash
-python loan_fairness.py
-```
-
-Output folders `graphs/` and `results/` are created automatically on each run.
+Output folders `graphs/`, `results/`, `graphs_adult/`, `results_adult/` are created automatically.
 
 ---
 
@@ -134,9 +151,11 @@ Edit `config.py` to control optional pipeline stages:
 
 | Flag | Default | Effect |
 |---|---|---|
-| `RUN_TUNING` | `False` | Run RandomizedSearchCV for XGBoost before main evaluation |
-| `RUN_SHAP` | `True` | Run SHAP analysis and save plots after cross-validation |
+| `RUN_TUNING` | `False` | Run RandomizedSearchCV for XGBoost before main CV |
+| `RUN_SHAP` | `True` | Run SHAP analysis and save plots after CV |
 | `RUN_SINGLE_SPLIT_DETAIL` | `False` | Print per-group confusion matrices on a single 80/20 split |
+| `RUN_COUNTERFACTUAL` | `True` | Run 10-seed ceteris paribus counterfactual analysis |
+| `RUN_CALIBRATION` | `True` | Generate calibration and ROC curves by group |
 
 ---
 
@@ -145,9 +164,12 @@ Edit `config.py` to control optional pipeline stages:
 | Package | Purpose |
 |---|---|
 | pandas | Data loading and manipulation |
+| numpy | Numerical computation |
 | scikit-learn | Models, cross-validation, preprocessing |
 | xgboost | Gradient boosted trees |
 | lightgbm | Leaf-wise gradient boosting |
-| fairlearn | In-processing and post-processing mitigation, fairness metrics |
+| catboost | Ordered target statistics gradient boosting |
+| fairlearn | Fairness metrics, in-processing and post-processing mitigation |
 | shap | SHAP explainability for tree models |
 | matplotlib | Plot generation |
+| scipy | Calibration and statistical utilities |

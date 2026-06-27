@@ -19,3 +19,9 @@ RUN_SHAP = True
 
 # Set to True to print per-fold confusion matrices on a single 80/20 split
 RUN_SINGLE_SPLIT_DETAIL = False
+
+# Set to True to run counterfactual fairness analysis after cross-validation
+RUN_COUNTERFACTUAL = True
+
+# Set to True to run calibration and ROC curve analysis after cross-validation
+RUN_CALIBRATION = True

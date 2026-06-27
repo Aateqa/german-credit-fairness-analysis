@@ -1,2 +1,2 @@
-dataset,counterfactual,n_samples,overall_flip_rate,mean_abs_probability_change,mean_signed_probability_change
-Adult Income,sex swapped male/female,11306,0.030957013974880595,0.03176111,-0.018310767
+dataset,counterfactual,n_repeats,n_samples_per_repeat,overall_flip_rate_mean,overall_flip_rate_std,mean_abs_probability_change
+Adult Income,sex swapped male/female,10,11306,0.023315053953652926,0.0026886696759056607,0.026374714
