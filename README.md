@@ -15,15 +15,55 @@ A machine learning fairness project investigating algorithmic bias in the German
 
 ## Datasets
 
-**UCI Statlog (German Credit)**
-- 1000 applicants, 20 features, binary outcome (good / bad credit risk)
-- Protected attributes: `gender` (from `personal_status_sex`), `age_group` (under_30/30_plus), `intersection_group`
-- Class distribution: 700 approved (70%), 300 denied (30%)
+This project uses two public benchmark datasets to investigate algorithmic fairness across credit-risk assessment and income prediction.
 
-**UCI Adult Income**
-- 45,222 records (after removing ~2,000 rows with missing values), binary outcome (income >50K or not)
-- Protected attributes: `gender`, `age_group`, `intersection_group`, `race_group` (5 groups)
-- Class distribution: 75/25 (<=50K / >50K)
+### UCI Statlog (German Credit)
+
+The German Credit dataset contains information about 1,000 credit applicants described using 20 financial, demographic, and employment-related attributes. The prediction task is to classify each applicant as having either good or bad credit risk.
+
+- **Records:** 1,000 applicants
+- **Features:** 20
+- **Target:** Good or bad credit risk
+- **Class distribution:**
+  - 700 good-credit applicants (70%)
+  - 300 bad-credit applicants (30%)
+- **Protected attributes:**
+  - `gender`, derived from `personal_status_sex`
+  - `age_group`, divided into `under_30` and `30_plus`
+  - `intersection_group`, combining gender and age group
+- **Dataset file:** `german.data`
+
+The original `personal_status_sex` feature combines marital status and gender. Gender categories are derived from this feature during preprocessing.
+
+### UCI Adult Income
+
+The Adult Income dataset contains demographic, educational, employment, and financial information collected from United States census data. The prediction task is to determine whether an individual's annual income exceeds $50,000.
+
+The original training and test files are combined before preprocessing. Records containing missing values represented by `?` are removed.
+
+- **Records after preprocessing:** 45,222
+- **Target:** Income `>50K` or `<=50K`
+- **Approximate class distribution:**
+  - 75% earn `<=50K`
+  - 25% earn `>50K`
+- **Protected attributes:**
+  - `gender`
+  - `age_group`
+  - `race_group`
+  - `intersection_group`, combining gender and age group
+- **Dataset files:**
+  - `adult.data`
+  - `adult.test`
+
+The Adult Income dataset provides a larger and more demographically diverse evaluation setting, allowing the project to examine gender, age, race, and intersectional disparities.
+
+### Dataset Summary
+
+| Dataset | Application | Prediction Target | Protected Groups |
+|---|---|---|---|
+| German Credit | Credit-risk assessment | Good or bad credit risk | Gender, age, gender-age intersection |
+| Adult Income | Income classification | Income above or below $50K | Gender, age, race, gender-age intersection |
+
 
 ---
 
@@ -173,3 +213,10 @@ Edit `config.py` to control optional pipeline stages:
 | shap | SHAP explainability for tree models |
 | matplotlib | Plot generation |
 | scipy | Calibration and statistical utilities |
+
+---
+
+## References
+
+- Hofmann, H. (1994). **Statlog (German Credit Data)**. UCI Machine Learning Repository. https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data
+- Becker, B. and Kohavi, R. (1996). **Adult**. UCI Machine Learning Repository. https://archive.ics.uci.edu/dataset/2/adult
